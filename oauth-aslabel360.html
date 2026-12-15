@@ -16,7 +16,18 @@
  const intent='intent://'+path+'#Intent;scheme=cl.aslabel360.local.nativeapp;package=cl.aslabel360.local.nativeapp;end';
  const a=document.getElementById('return'),b=document.getElementById('direct');
  a.href=intent;b.href=direct;a.hidden=false;b.hidden=false;
- status.textContent=error?'Google canceló el acceso. Regresa a la aplicación.':'Google devolvió la autorización. Pulsa Abrir ASLabel360 para completar la validación.';
+ const fallback=error?'Google canceló el acceso. Pulsa Abrir ASLabel360 para regresar.':'Si la aplicación no se abrió automáticamente, pulsa Abrir ASLabel360.';
+ status.textContent='Regresando a ASLabel360…';
  try{history.replaceState(null,'',location.pathname);}catch(_){}
+ let left=false;
+ document.addEventListener('visibilitychange',function(){
+   if(document.hidden){left=true;status.textContent='Retorno enviado a ASLabel360.';}
+   else if(left){status.textContent=fallback;}
+ });
+ window.setTimeout(function(){if(!document.hidden&&!left)status.textContent=fallback;},1800);
+ // Intento único; los enlaces manuales permanecen disponibles si el navegador lo bloquea.
+ if(/Android/i.test(navigator.userAgent)&&!document.hidden){
+   try{location.href=direct;}catch(_){status.textContent=fallback;}
+ }else{status.textContent=fallback;}
 })();
 </script></body></html>
