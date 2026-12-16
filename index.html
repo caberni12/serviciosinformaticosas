@@ -25,18 +25,59 @@
 .as-cases-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}.as-cases-head h2{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;margin:8px 0;color:var(--case-text)}.as-cases-head p{color:var(--case-muted);margin:0;max-width:650px;line-height:1.6}.as-case-controls{display:flex;gap:8px;flex-shrink:0}.as-case-controls button{border:1px solid var(--case-line);background:var(--case-card);color:var(--case-text);border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;display:grid;place-items:center}.as-case-controls button:focus-visible,.as-case-link:focus-visible,.as-case-track:focus-visible{outline:3px solid var(--case-accent);outline-offset:3px}.as-case-controls button:disabled{opacity:.4;cursor:default}.as-case-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:3px 2px 14px;scrollbar-width:thin;scrollbar-color:var(--case-line) transparent;overscroll-behavior-inline:contain}.as-case-card{min-width:0;scroll-snap-align:start;border:1px solid var(--case-line);border-radius:20px;overflow:hidden;background:var(--case-card);color:var(--case-text);box-shadow:0 6px 18px #0b254510;display:flex;flex-direction:column}.as-case-art{min-height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:linear-gradient(135deg,hsl(var(--case-hue) 65% 20%),hsl(var(--case-hue) 70% 40%));color:#fff;position:relative;overflow:hidden}.as-case-art:before,.as-case-art:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff2b;border-radius:40px;transform:rotate(30deg);top:-70px;right:-35px}.as-case-art:after{top:auto;right:auto;bottom:-90px;left:-50px}.as-case-art i{font-size:40px;line-height:1}.as-case-art b{font-family:Inter,system-ui,sans-serif;font-size:15px;letter-spacing:.11em;text-align:center}.as-case-info{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:20px;gap:10px}.as-case-category{font-size:12px;color:var(--case-accent);font-weight:700;letter-spacing:.02em}.as-case-info h3{font-size:1.15rem;line-height:1.3;margin:0;color:var(--case-text)}.as-case-info p{font-size:.92rem;line-height:1.6;margin:0 0 6px;color:var(--case-muted)}.as-case-tag{font-size:11px;border:1px solid var(--case-line);border-radius:20px;padding:5px 9px;color:var(--case-muted);margin-top:auto}.as-case-link{font-weight:700;color:var(--case-accent);font-size:.9rem;text-decoration:none;margin-top:7px}.as-case-link:hover{text-decoration:underline}.as-case-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--case-muted);font-size:.83rem;margin-top:8px}.as-case-bottom a{color:var(--case-accent);font-weight:700;text-decoration:none}
 @media(max-width:900px){.as-case-track{grid-auto-columns:calc((100% - 18px)/2)}}@media(max-width:600px){.as-cases{padding:0 16px;margin:34px auto}.as-cases-head{align-items:flex-start;flex-wrap:wrap;gap:12px}.as-case-track{grid-auto-columns:88%;gap:12px}.as-case-art{min-height:120px}.as-case-info{padding:16px}.as-case-bottom{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.as-case-track{scroll-behavior:auto}}
 </style>
+<style id="as-promo-splash-style">
+#asPromoSplash:not([open]){display:none!important}
+#asPromoSplash{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;z-index:10000;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,32px);background:radial-gradient(ellipse at 70% 30%,#153e58 0,transparent 56%),#050e1b;color:#f5faff;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;isolation:isolate}
+#asPromoSplash::backdrop{background:#050e1b}
+#asPromoSplash *,#asPromoSplash *:before,#asPromoSplash *:after{box-sizing:border-box}
+html.as-promo-open{overflow:hidden}
+.asps-shell{width:min(100%,1000px);position:relative;overflow:hidden;border-radius:28px;border:1px solid #45677f;background:linear-gradient(135deg,#101f35,#102d42 60%,#0c2632);box-shadow:0 30px 90px #0008;padding:clamp(22px,4vw,48px);animation:asps-enter .65s cubic-bezier(.22,.8,.25,1) both}
+.asps-shell:before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#8ce4ff09 50%,transparent 65%);background-size:220% 100%;animation:asps-light 4s ease-in-out infinite}
+.asps-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.asps-brand{display:flex;align-items:center;gap:10px;color:#c7ddea;font-size:11px;font-weight:750;letter-spacing:.08em}.asps-brand img{width:34px;height:34px;object-fit:contain;border-radius:8px}.asps-close{background:#ffffff0b;color:#f0f8ff;border:1px solid #6a8a9e80;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;font-size:24px;flex-shrink:0;line-height:1}
+.asps-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);gap:clamp(18px,4vw,46px);align-items:center;position:relative}.asps-kicker{display:inline-flex;align-items:center;gap:8px;color:#8ef2df;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.asps-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:#68e6cf;box-shadow:0 0 14px #68e6cf}
+#asPromoSplash h1{color:#f5faff;font-family:Inter,system-ui,sans-serif;font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.06;margin:14px 0 12px;font-weight:800;overflow-wrap:anywhere}#asPromoSplash h1 em{color:#8cf1de;font-style:normal;display:inline-block}
+.asps-lead{font-size:clamp(17px,2vw,23px);font-weight:650;line-height:1.35;color:#fff;margin:0 0 10px}.asps-copy{color:#c1d6e6;line-height:1.6;font-size:14px;margin:0 0 18px}.asps-tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}.asps-tags span{border:1px solid #54758b;border-radius:999px;padding:6px 10px;color:#d6ebf7;font-size:11px;font-weight:600}.asps-actions{display:flex;flex-wrap:wrap;gap:9px}.asps-actions a,.asps-skip{border:1px solid #7197ad;border-radius:11px;padding:11px 14px;font-size:13px;font-weight:750;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.asps-actions .asps-primary{background:#85e9d8;border-color:#85e9d8;color:#09272b}.asps-actions .asps-secondary{background:#ffffff08;color:#e6f5ff}.asps-actions a:hover,.asps-skip:hover,.asps-close:hover{filter:brightness(1.14)}#asPromoSplash :focus-visible{outline:3px solid #fff;outline-offset:4px}
+.asps-visual{display:grid;justify-items:center;position:relative;padding:10px 0}.asps-orbit{width:min(100%,285px);aspect-ratio:1;border:1px solid #5d9fbc52;border-radius:50%;display:grid;place-items:center;position:relative;isolation:isolate;background:radial-gradient(circle,#1c587055,transparent 68%)}.asps-orbit:before,.asps-orbit:after{content:"";position:absolute;inset:12px;border:1px dashed #79cbda70;border-radius:50%;animation:asps-spin 19s linear infinite}.asps-orbit:after{inset:-7px;border:2px solid transparent;border-top-color:#78e9d9;border-right-color:#5aa9fa;animation:asps-spin 6s linear infinite}.asps-orbit img{width:60%;height:60%;object-fit:contain;border-radius:24%;filter:drop-shadow(0 0 25px #60d8ff55);animation:asps-logo 3.5s ease-in-out infinite}.asps-label{position:relative;margin:-25px 0 0 auto;min-width:145px;padding:11px 14px;background:#f7fcff;color:#10283c;box-shadow:0 13px 35px #0006;border-radius:9px;transform:rotate(-5deg)}.asps-label strong{display:block;font-size:13px;letter-spacing:.02em}.asps-label small{font-size:9px;color:#43586b}.asps-bars{height:26px;margin:5px 0;background:repeating-linear-gradient(90deg,#10283c 0 2px,transparent 2px 4px,#10283c 4px 7px,transparent 7px 9px,#10283c 9px 10px,transparent 10px 13px)}.asps-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;position:relative}.asps-foot small{color:#b3cddd;font-size:11px}.asps-skip{color:#d9efff;background:transparent;padding:8px 12px;flex-shrink:0}.asps-progress{height:3px;background:#ffffff15;border-radius:3px;overflow:hidden;margin-top:12px}.asps-progress span{display:block;background:linear-gradient(90deg,#55adfa,#85e9d8);height:100%;width:100%;transform-origin:left;animation:asps-time 6.5s linear both}.asps-paused .asps-progress span{animation-play-state:paused}
+@keyframes asps-enter{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}@keyframes asps-spin{to{transform:rotate(360deg)}}@keyframes asps-logo{50%{transform:translateY(-5px)}}@keyframes asps-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes asps-light{to{background-position:-220% 0}}
+@media(max-width:650px){.asps-shell{padding:19px;border-radius:21px}.asps-top{margin-bottom:12px}.asps-grid{grid-template-columns:1fr;gap:8px}.asps-visual{grid-row:1;padding:0}.asps-orbit{width:100px}.asps-orbit:before{inset:4px}.asps-orbit:after{inset:-4px}.asps-label{display:none}#asPromoSplash h1{font-size:clamp(29px,8vw,38px);margin:8px 0}.asps-lead{font-size:16px;margin-bottom:5px}.asps-copy{font-size:12px;margin-bottom:10px}.asps-tags{margin-bottom:12px}.asps-actions a{flex:1;padding:10px 8px}.asps-foot{margin-top:15px}.asps-brand{font-size:9px}}
+@media(max-height:550px) and (min-width:651px){.asps-shell{padding:18px 24px}.asps-top{margin-bottom:10px}.asps-orbit{width:175px}.asps-foot{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){#asPromoSplash *,#asPromoSplash *:before,#asPromoSplash *:after{animation:none!important}}
+</style>
 </head>
 <body class="theme-light" data-theme="light">
-  <div class="splash-screen" id="splashScreen" aria-live="polite">
-    <div class="splash-glow"></div>
-    <div class="splash-card">
-      <img class="splash-logo" src="logo-as-icon.webp" width="180" height="180" decoding="async" alt="AS">
-      <div class="splash-kicker">BIENVENIDOS</div>
-      <h1>SERVICIOS INFORMÁTICOS AS</h1>
-      <p>Ideas · Desarrollo · Soporte · Resultados</p>
-      <div class="splash-loader"><span></span></div>
-    </div>
-  </div>
+<dialog id="asPromoSplash" aria-labelledby="asps-title" aria-describedby="asps-description">
+<div class="asps-shell"><div class="asps-top"><span class="asps-brand"><img src="logo-as-icon.webp" width="34" height="34" alt="">SERVICIOS INFORMÁTICOS AS</span><button type="button" class="asps-close" data-asps-close aria-label="Cerrar promoción">×</button></div>
+<div class="asps-grid"><div><span class="asps-kicker">Proyectos destacados · Edición actual</span><h1 id="asps-title">ASLabel360 <em>PRO AI</em></h1><p class="asps-lead">Diseña. Personaliza. Imprime.</p><p class="asps-copy" id="asps-description">Crea etiquetas profesionales, códigos QR y de barras. Conecta tus datos y lleva tus diseños a otro nivel con inteligencia artificial.</p><div class="asps-tags"><span>Windows</span><span>Android</span><span>IA integrada</span><span>Impresión profesional</span></div>
+<div class="asps-actions"><a class="asps-primary" href="#solicitud/aslabel360">Adquirir licencia ↗</a><a class="asps-secondary" href="https://github.com/caberni12/ASLabel360-Windows/releases">Descargas Windows ↗</a><a class="asps-secondary" href="#proyectos">Ver proyectos</a></div></div>
+<div class="asps-visual" aria-hidden="true"><div class="asps-orbit"><img src="https://raw.githubusercontent.com/caberni12/labelas360/main/icon-512.png" alt="" width="160" height="160" onerror="this.onerror=null;this.src='logo-as-icon.webp'"></div><div class="asps-label"><strong>ASLabel360 PRO AI</strong><small>DISEÑO DE ETIQUETAS</small><div class="asps-bars"></div><small>TECNOLOGÍA AS · 360</small></div></div></div>
+<div class="asps-foot"><small data-asps-status>Bienvenido a nuestras soluciones tecnológicas</small><button type="button" class="asps-skip" data-asps-close>Ir al sitio web →</button></div><div class="asps-progress" aria-hidden="true"><span></span></div>
+</div></dialog>
+<script id="as-promo-splash-script">
+(function(){
+"use strict";
+const dialog=document.getElementById("asPromoSplash");
+if(!dialog)return;
+const route=(location.hash||"#inicio").slice(1);
+if(route!==""&&route!=="inicio")return;
+const key="asFeaturedSplash20261216";
+try{if(sessionStorage.getItem(key)==="1")return;sessionStorage.setItem(key,"1");}catch(e){}
+let timer=null,closed=false;
+function close(){
+ if(closed)return;closed=true;clearTimeout(timer);
+ if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");
+ document.documentElement.classList.remove("as-promo-open");
+}
+function pause(){clearTimeout(timer);dialog.classList.add("asps-paused");const status=dialog.querySelector("[data-asps-status]");if(status)status.textContent="Explora el proyecto o continúa al sitio web";}
+dialog.querySelectorAll("[data-asps-close]").forEach(b=>b.addEventListener("click",close));
+dialog.querySelectorAll("a").forEach(a=>{a.addEventListener("click",close);a.addEventListener("focus",pause);});
+dialog.addEventListener("cancel",e=>{e.preventDefault();close();});
+dialog.addEventListener("close",()=>{clearTimeout(timer);document.documentElement.classList.remove("as-promo-open");});
+dialog.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+try{if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}catch(e){dialog.setAttribute("open","");}
+document.documentElement.classList.add("as-promo-open");
+timer=setTimeout(close,6500);
+})();
+</script>
 
   <div class="announcement-bar">
     <span>Desarrollo Web · Sistemas de Gestión · Android · PostgreSQL</span>
