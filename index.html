@@ -59,8 +59,8 @@ html.as-promo-open{overflow:hidden}
 @media(max-width:560px){.as-price-strip{width:calc(100% - 24px);padding:12px;margin-top:12px}.as-price-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.as-price-mini:last-child{grid-column:1/-1}.as-price-mini{padding:9px}.as-price-mini strong{font-size:1.05rem}.as-pricing-shell{padding:0 14px;margin:32px auto}.as-pricing-grid,.as-price-support-grid{grid-template-columns:1fr}.as-price-card{padding:18px}}
 </style>
 <style id="as-responsive-header-style">
-/* Encabezado adaptable: todos los accesos permanecen disponibles. */
-.site-header .header-inner{box-sizing:border-box;width:100%;max-width:1540px;gap:16px;padding-inline:20px;flex-wrap:nowrap}
+/* Tres distribuciones para mantener todos los accesos sin desbordamiento. */
+.site-header .header-inner{box-sizing:border-box;width:100%;max-width:1540px;gap:14px;padding-inline:20px;flex-wrap:nowrap}
 .site-header .brand{flex:0 0 auto;min-width:0;max-width:275px;gap:9px}
 .site-header .brand img{flex:none}
 .site-header .brand span{min-width:0}
@@ -71,8 +71,21 @@ html.as-promo-open{overflow:hidden}
 .site-header .header-actions{flex:none;gap:6px}
 .site-header .header-actions>*{flex:none}
 .site-header .nav-group:focus-within .nav-menu{display:grid}
-@media(max-width:1320px){
- .site-header .header-inner{height:72px;gap:12px;padding-inline:16px}
+.site-header .theme-switch{display:flex;flex:none;gap:3px;padding:3px}
+.site-header .theme-switch button{min-width:34px;width:34px;height:34px;justify-content:center;padding:0}
+.site-header .theme-switch button span{display:none}
+@media(min-width:901px) and (max-width:1550px){
+ .site-header .header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "nav nav";height:auto;min-height:0;padding:10px 20px 6px;gap:6px 16px}
+ .site-header .brand{grid-area:brand;max-width:none}
+ .site-header .header-actions{grid-area:actions;justify-self:end}
+ .site-header .mobile-toggle{display:none}
+ .site-header .main-nav{grid-area:nav;display:flex;position:static;flex-wrap:wrap;justify-content:center;gap:2px;width:100%;max-height:none;overflow:visible;background:none;border:0;padding:0;box-shadow:none}
+ .site-header .main-nav>a,.site-header .nav-trigger{height:38px;padding-inline:11px;font-size:12px}
+ .site-header .theme-switch button{width:auto;padding-inline:10px}
+ .site-header .theme-switch button span{display:inline}
+}
+@media(max-width:900px){
+ .site-header .header-inner{height:72px;gap:10px;padding-inline:14px}
  .site-header .brand{flex:1 1 auto;max-width:none;min-width:0}
  .site-header .brand strong{font-size:12px}
  .site-header .mobile-toggle{display:grid;flex:none;order:3}
@@ -86,6 +99,10 @@ html.as-promo-open{overflow:hidden}
  .site-header .main-nav .nav-group.as-submenu-open .nav-menu{display:grid}
  .site-header .nav-menu a{white-space:normal;overflow-wrap:anywhere;min-height:40px;display:flex;align-items:center}
  .site-header .main-nav>a:hover,.site-header .nav-trigger:hover{background:rgba(11,124,243,.10)}
+ .site-header .main-nav .theme-switch{margin:8px 2px 2px;display:flex;flex:none;justify-content:center}
+ .site-header .main-nav .theme-switch button{width:auto;flex:1;height:40px;padding:0 10px}
+ .site-header .main-nav .theme-switch button span{display:inline}
+ .site-header .header-actions .theme-switch{display:none}
 }
 @media(max-width:560px){
  .site-header .header-inner{height:66px;gap:6px;padding-inline:9px}
@@ -169,6 +186,7 @@ timer=setTimeout(close,6500);
         <a href="#solicitud">Cotizar</a>
       </nav>
       <div class="header-actions">
+        <div class="theme-switch" id="themeToggle" role="group" aria-label="Tema de color"><button type="button" data-theme-option="dark" aria-label="Tema oscuro" title="Tema oscuro"><i class="bi bi-moon-stars"></i><span>Oscuro</span></button><button type="button" data-theme-option="light" aria-label="Tema claro" title="Tema claro"><i class="bi bi-sun"></i><span>Claro</span></button></div>
         <a class="cpanel-access" href="cpanel.html" aria-label="Acceso al CPANEL" title="Acceso seguro al CPANEL"><i class="bi bi-shield-lock-fill"></i><span>CPANEL</span></a>
         <button class="round-button" id="searchBtn" aria-label="Buscar en catálogo"><i class="bi bi-search"></i></button>
         <button class="cart-button" id="cartBtn" aria-label="Carrito"><i class="bi bi-bag"></i><span id="cartCount">0</span></button>
@@ -356,7 +374,7 @@ new MutationObserver(mount).observe(app,{childList:true});window.addEventListene
 "use strict";
 const header=document.querySelector(".site-header"),nav=document.getElementById("mainNav"),toggle=document.getElementById("mobileToggle");
 if(!header||!nav||!toggle)return;
-const mq=matchMedia("(max-width:1320px)"),group=nav.querySelector(".nav-group"),trigger=group?.querySelector(".nav-trigger"),submenu=group?.querySelector(".nav-menu");
+const mq=matchMedia("(max-width:900px)"),group=nav.querySelector(".nav-group"),trigger=group?.querySelector(".nav-trigger"),submenu=group?.querySelector(".nav-menu");
 toggle.setAttribute("aria-controls","mainNav");
 if(trigger&&submenu){submenu.id="as-header-services-menu";trigger.setAttribute("aria-controls",submenu.id);}
 function sync(){const open=nav.classList.contains("open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Cerrar menú":"Abrir menú");if(!open){group?.classList.remove("as-submenu-open");if(mq.matches)trigger?.setAttribute("aria-expanded","false");}}
@@ -366,10 +384,11 @@ trigger?.addEventListener("click",()=>{if(mq.matches){const opened=group.classLi
 nav.addEventListener("click",e=>{if(mq.matches&&e.target.closest("a"))close();});
 document.addEventListener("click",e=>{if(mq.matches&&!header.contains(e.target))close();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mq.matches&&nav.classList.contains("open")){close();toggle.focus();}});
-function resize(){close();if(!mq.matches)trigger?.removeAttribute("aria-expanded");}
+function placeTheme(){const theme=document.getElementById("themeToggle"),actions=header.querySelector(".header-actions");if(!theme||!actions)return;if(mq.matches){if(theme.parentElement!==nav)nav.append(theme);}else if(theme.parentElement!==actions)actions.prepend(theme);}
+function resize(){close();placeTheme();if(!mq.matches)trigger?.removeAttribute("aria-expanded");}
 if(mq.addEventListener)mq.addEventListener("change",resize);else mq.addListener(resize);
 window.addEventListener("hashchange",close);
-sync();
+placeTheme();sync();
 })();
 </script>
 </body>
