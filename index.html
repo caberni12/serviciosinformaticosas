@@ -248,7 +248,7 @@ function mount(){
  const media=matchMedia("(prefers-reduced-motion: reduce)");let paused=media.matches,hover=false,focus=false,touch=false,last=0,pos=0,frame=0,visible=true;
  function sync(){btn.textContent=paused?"▶":"Ⅱ";btn.setAttribute("aria-label",paused?"Reanudar desplazamiento":"Pausar desplazamiento");btn.title=btn.getAttribute("aria-label");}
  function step(t){if(!section.isConnected)return;const dt=last?Math.min(50,t-last):0;last=t;
- if(!paused&&!hover&&!focus&&!touch&&visible&&!document.hidden){const width=group.getBoundingClientRect().width+12;if(width>0){pos+=dt*.075;if(pos>=width)pos-=width;win.scrollLeft=pos;}}else pos=win.scrollLeft;
+ if(!paused&&!hover&&!focus&&!touch&&visible&&!document.hidden){const width=group.getBoundingClientRect().width+12;if(width>0){pos+=dt*.048;if(pos>=width)pos-=width;win.scrollLeft=pos;}}else pos=win.scrollLeft;
  frame=requestAnimationFrame(step);}
  btn.addEventListener("click",()=>{paused=!paused;pos=win.scrollLeft;sync();});
  section.addEventListener("mouseenter",()=>hover=true);section.addEventListener("mouseleave",()=>{hover=false;pos=win.scrollLeft;});
