@@ -140,6 +140,16 @@ html.as-promo-open{overflow:hidden}
 #as-home-stats .as-stat-label{font-family:"Inter",system-ui,sans-serif;letter-spacing:.015em}
 [data-theme="dark"] #as-home-stats .as-stat-number{text-shadow:0 0 14px rgba(128,215,255,.28)}
 @media(max-width:600px){#as-home-stats .as-stat-number{font-size:clamp(1.65rem,6vw,2.1rem)}#as-home-stats .as-stats-kicker{font-size:.6rem}}
+
+/* Contadores de rodillo digital: movimiento visible y repetible. */
+#as-home-stats .as-stat-number{height:1.25em;overflow:hidden;position:relative;line-height:1.25}
+#as-home-stats .as-roll-track{display:flex;flex-direction:column;animation:as-stat-roll 1.65s cubic-bezier(.12,.68,.17,1) both;animation-delay:var(--as-roll-delay,0ms);will-change:transform}
+#as-home-stats .as-roll-row{height:1.25em;line-height:1.25;flex:0 0 1.25em;display:block}
+@keyframes as-stat-roll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--as-roll-end),0)}}
+#as-home-stats .as-stats-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#as-home-stats .as-stats-motion{display:inline-grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid var(--st-line);border-radius:9px;color:var(--st-accent);background:var(--st-bg);font:700 13px system-ui;cursor:pointer}
+#as-home-stats .as-stats-motion:focus-visible{outline:2px solid var(--st-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#as-home-stats .as-roll-track{animation:none;transform:translateY(var(--as-roll-end))}#as-home-stats .as-stats-motion{display:none}}
 </style>
 </head>
 <body class="theme-light" data-theme="light">
@@ -218,7 +228,7 @@ timer=setTimeout(close,6500);
     </div>
   </header>
 
-  <section class="as-stats" id="as-home-stats" hidden aria-labelledby="as-stats-title"><div class="as-stats-head"><div><span class="as-stats-kicker">Nuestra experiencia en cifras</span><h2 id="as-stats-title">Tecnología que se transforma en soluciones</h2><p>Conoce los desarrollos, servicios y plataformas de Servicios Informáticos AS.</p></div><a href="#proyectos">Explorar portafolio ↗</a></div><div class="as-stats-grid"><div class="as-stat" aria-label="14 proyectos y soluciones en nuestro portafolio"><strong class="as-stat-number" data-as-count="14" aria-hidden="true">14</strong><span class="as-stat-label" aria-hidden="true">Proyectos y soluciones</span><small>En nuestro portafolio</small></div><div class="as-stat" aria-label="5 planes de desarrollo"><strong class="as-stat-number" data-as-count="5" aria-hidden="true">5</strong><span class="as-stat-label" aria-hidden="true">Planes de desarrollo</span><small>Para distintos negocios</small></div><div class="as-stat" aria-label="3 plataformas: Web, Android y Windows"><strong class="as-stat-number" data-as-count="3" aria-hidden="true">3</strong><span class="as-stat-label" aria-hidden="true">Plataformas</span><small>Web · Android · Windows</small></div></div></section>
+  <section class="as-stats" id="as-home-stats" hidden aria-labelledby="as-stats-title"><div class="as-stats-head"><div><span class="as-stats-kicker">Nuestra experiencia en cifras</span><h2 id="as-stats-title">Tecnología que se transforma en soluciones</h2><p>Conoce los desarrollos, servicios y plataformas de Servicios Informáticos AS.</p></div><div class="as-stats-tools"><a href="#proyectos">Explorar portafolio ↗</a><button type="button" class="as-stats-motion" aria-label="Pausar animación de contadores" title="Pausar animación de contadores">Ⅱ</button></div></div><div class="as-stats-grid"><div class="as-stat" aria-label="14 proyectos y soluciones en nuestro portafolio"><strong class="as-stat-number" data-as-count="14" aria-hidden="true">14</strong><span class="as-stat-label" aria-hidden="true">Proyectos y soluciones</span><small>En nuestro portafolio</small></div><div class="as-stat" aria-label="5 planes de desarrollo"><strong class="as-stat-number" data-as-count="5" aria-hidden="true">5</strong><span class="as-stat-label" aria-hidden="true">Planes de desarrollo</span><small>Para distintos negocios</small></div><div class="as-stat" aria-label="3 plataformas: Web, Android y Windows"><strong class="as-stat-number" data-as-count="3" aria-hidden="true">3</strong><span class="as-stat-label" aria-hidden="true">Plataformas</span><small>Web · Android · Windows</small></div></div></section>
   <main id="app"></main>
 
   <aside class="cart-drawer" id="cartDrawer">
@@ -422,11 +432,45 @@ placeTheme();sync();
 "use strict";
 const section=document.getElementById("as-home-stats");if(!section)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-const nodes=[...section.querySelectorAll("[data-as-count]")];let observer=null,frame=0,animated=false;
-function finish(){cancelAnimationFrame(frame);nodes.forEach(el=>el.textContent=el.dataset.asCount);}
-function animate(){if(animated||section.hidden)return;animated=true;observer?.disconnect();if(reduced.matches){finish();return;}const start=performance.now(),duration=1400;nodes.forEach(el=>el.textContent="0");function tick(now){if(section.hidden){finish();return;}const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);nodes.forEach(el=>el.textContent=String(Math.round(Number(el.dataset.asCount)*ease)));if(p<1)frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);}
-function sync(){const route=(location.hash||"#inicio").slice(1);section.hidden=route!==""&&route!=="inicio";if(section.hidden){observer?.disconnect();finish();return;}if(animated)return;if(typeof IntersectionObserver==="function"){observer?.disconnect();observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))animate();},{threshold:.1});observer.observe(section);}else animate();}
-window.addEventListener("hashchange",sync);sync();
+const nodes=[...section.querySelectorAll("[data-as-count]")],button=section.querySelector(".as-stats-motion"),promo=document.getElementById("asPromoSplash");
+let visible=false,paused=false,timer=0,finishTimer=0,rolling=false;
+const canRun=()=>!section.hidden&&visible&&!paused&&!reduced.matches&&!document.hidden&&!promo?.open&&!document.documentElement.classList.contains("as-promo-open");
+function finish(){clearTimeout(finishTimer);rolling=false;nodes.forEach(el=>el.textContent=el.dataset.asCount);}
+function stop(){clearTimeout(timer);timer=0;finish();}
+function schedule(delay=7000){clearTimeout(timer);timer=0;if(!canRun())return;timer=setTimeout(()=>{timer=0;animate();},delay);}
+function animate(){
+ if(!canRun()||rolling)return;
+ rolling=true;
+ nodes.forEach((el,index)=>{
+  const target=Number(el.dataset.asCount);
+  if(!Number.isSafeInteger(target)||target<0){el.textContent=el.dataset.asCount;return;}
+  const values=Array.from({length:Math.min(target,30)+1},(_,i)=>Math.round(i*target/Math.max(1,Math.min(target,30))));
+  const track=document.createElement("span");track.className="as-roll-track";
+  track.style.setProperty("--as-roll-end",String(-(values.length-1)*1.25)+"em");
+  track.style.setProperty("--as-roll-delay",String(index*140)+"ms");
+  for(const n of values){const row=document.createElement("span");row.className="as-roll-row";row.textContent=String(n);track.append(row);}
+  el.replaceChildren(track);
+ });
+ finishTimer=setTimeout(()=>{finish();schedule(6500);},2050);
+}
+function resume(){if(!canRun()){stop();return;}if(!timer&&!rolling)schedule(500);}
+function sync(){
+ const route=(location.hash||"#inicio").slice(1);
+ section.hidden=route!==""&&route!=="inicio";
+ if(section.hidden){stop();return;}
+ if(!observer){const rect=section.getBoundingClientRect();visible=rect.bottom>0&&rect.top<innerHeight;}
+ resume();
+}
+const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);resume();},{threshold:.15}):null;
+observer?.observe(section);
+if(!observer)window.addEventListener("scroll",sync,{passive:true});
+window.addEventListener("hashchange",sync);
+document.addEventListener("visibilitychange",resume);
+promo?.addEventListener("close",()=>{requestAnimationFrame(resume);});
+new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+if(reduced.addEventListener)reduced.addEventListener("change",resume);else reduced.addListener(resume);
+button?.addEventListener("click",()=>{paused=!paused;button.textContent=paused?"▶":"Ⅱ";button.setAttribute("aria-label",paused?"Reanudar animación de contadores":"Pausar animación de contadores");button.title=button.getAttribute("aria-label");resume();});
+sync();
 })();
 </script>
 </body>
