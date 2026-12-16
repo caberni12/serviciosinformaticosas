@@ -58,6 +58,48 @@ html.as-promo-open{overflow:hidden}
 @media(max-width:900px){.as-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.as-price-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.as-price-strip{width:calc(100% - 24px);padding:12px;margin-top:12px}.as-price-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.as-price-mini:last-child{grid-column:1/-1}.as-price-mini{padding:9px}.as-price-mini strong{font-size:1.05rem}.as-pricing-shell{padding:0 14px;margin:32px auto}.as-pricing-grid,.as-price-support-grid{grid-template-columns:1fr}.as-price-card{padding:18px}}
 </style>
+<style id="as-responsive-header-style">
+/* Encabezado adaptable: todos los accesos permanecen disponibles. */
+.site-header .header-inner{box-sizing:border-box;width:100%;max-width:1540px;gap:16px;padding-inline:20px;flex-wrap:nowrap}
+.site-header .brand{flex:0 0 auto;min-width:0;max-width:275px;gap:9px}
+.site-header .brand img{flex:none}
+.site-header .brand span{min-width:0}
+.site-header .brand strong{font-size:11px;white-space:normal;line-height:1.2}
+.site-header .brand small{font-size:8px;letter-spacing:.06em}
+.site-header .main-nav{min-width:0;gap:0}
+.site-header .main-nav>a,.site-header .nav-trigger{padding-inline:9px;white-space:nowrap;font-size:12px}
+.site-header .header-actions{flex:none;gap:6px}
+.site-header .header-actions>*{flex:none}
+.site-header .nav-group:focus-within .nav-menu{display:grid}
+@media(max-width:1320px){
+ .site-header .header-inner{height:72px;gap:12px;padding-inline:16px}
+ .site-header .brand{flex:1 1 auto;max-width:none;min-width:0}
+ .site-header .brand strong{font-size:12px}
+ .site-header .mobile-toggle{display:grid;flex:none;order:3}
+ .site-header .header-actions{order:2}
+ .site-header .main-nav{position:absolute;top:calc(100% + 6px);left:auto;right:12px;width:min(420px,calc(100% - 24px));max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;display:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:10px;background:#0a192a;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 45px #08162945}
+ body.theme-light .site-header .main-nav{background:#fff;border-color:#d7e4ee}
+ .site-header .main-nav.open{display:flex}
+ .site-header .main-nav>a,.site-header .nav-trigger{width:100%;height:auto;min-height:44px;box-sizing:border-box;padding:11px 13px;white-space:normal;justify-content:space-between;border-radius:10px;font-size:13px;line-height:1.4}
+ .site-header .nav-group{width:100%;flex:none}
+ .site-header .main-nav .nav-group .nav-menu{position:static;display:none;width:100%;box-sizing:border-box;padding:2px 8px 7px 17px;box-shadow:none;background:transparent;border:0}
+ .site-header .main-nav .nav-group.as-submenu-open .nav-menu{display:grid}
+ .site-header .nav-menu a{white-space:normal;overflow-wrap:anywhere;min-height:40px;display:flex;align-items:center}
+ .site-header .main-nav>a:hover,.site-header .nav-trigger:hover{background:rgba(11,124,243,.10)}
+}
+@media(max-width:560px){
+ .site-header .header-inner{height:66px;gap:6px;padding-inline:9px}
+ .site-header .brand{gap:6px}
+ .site-header .brand img{width:35px;height:35px;border-radius:9px}
+ .site-header .brand strong{font-size:10px;letter-spacing:0}
+ .site-header .brand small{display:none}
+ .site-header .header-actions{gap:4px}
+ .site-header .header-actions .cpanel-access,.site-header .header-actions .round-button,.site-header .header-actions .cart-button,.site-header .mobile-toggle{width:36px;height:36px;min-width:36px;display:grid;place-items:center;padding:0;border-radius:9px}
+ .site-header .cpanel-access span{display:none}
+ .site-header .main-nav{left:9px;right:9px;width:auto;max-height:calc(100dvh - 94px)}
+}
+@media(max-width:360px){.site-header .brand strong{font-size:9px;overflow-wrap:normal}.site-header .brand img{width:31px;height:31px}.site-header .header-inner{gap:4px;padding-inline:7px}.site-header .header-actions{gap:3px}.site-header .header-actions .cpanel-access,.site-header .header-actions .round-button,.site-header .header-actions .cart-button,.site-header .mobile-toggle{width:34px;height:34px;min-width:34px}}
+</style>
 </head>
 <body class="theme-light" data-theme="light">
 <dialog id="asPromoSplash" aria-labelledby="asps-title" aria-describedby="asps-description">
@@ -307,6 +349,27 @@ document.addEventListener("click",function(e){
  if(location.hash&&location.hash!=="#inicio"){location.hash="#inicio";}else mount();
 });
 new MutationObserver(mount).observe(app,{childList:true});window.addEventListener("hashchange",mount);mount();
+})();
+</script>
+<script id="as-responsive-header-script">
+(function(){
+"use strict";
+const header=document.querySelector(".site-header"),nav=document.getElementById("mainNav"),toggle=document.getElementById("mobileToggle");
+if(!header||!nav||!toggle)return;
+const mq=matchMedia("(max-width:1320px)"),group=nav.querySelector(".nav-group"),trigger=group?.querySelector(".nav-trigger"),submenu=group?.querySelector(".nav-menu");
+toggle.setAttribute("aria-controls","mainNav");
+if(trigger&&submenu){submenu.id="as-header-services-menu";trigger.setAttribute("aria-controls",submenu.id);}
+function sync(){const open=nav.classList.contains("open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Cerrar menú":"Abrir menú");if(!open){group?.classList.remove("as-submenu-open");if(mq.matches)trigger?.setAttribute("aria-expanded","false");}}
+function close(){nav.classList.remove("open");sync();}
+new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:["class"]});
+trigger?.addEventListener("click",()=>{if(mq.matches){const opened=group.classList.toggle("as-submenu-open");trigger.setAttribute("aria-expanded",String(opened));}});
+nav.addEventListener("click",e=>{if(mq.matches&&e.target.closest("a"))close();});
+document.addEventListener("click",e=>{if(mq.matches&&!header.contains(e.target))close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mq.matches&&nav.classList.contains("open")){close();toggle.focus();}});
+function resize(){close();if(!mq.matches)trigger?.removeAttribute("aria-expanded");}
+if(mq.addEventListener)mq.addEventListener("change",resize);else mq.addListener(resize);
+window.addEventListener("hashchange",close);
+sync();
 })();
 </script>
 </body>
