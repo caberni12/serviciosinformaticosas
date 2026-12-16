@@ -117,6 +117,13 @@ html.as-promo-open{overflow:hidden}
 }
 @media(max-width:360px){.site-header .brand strong{font-size:9px;overflow-wrap:normal}.site-header .brand img{width:31px;height:31px}.site-header .header-inner{gap:4px;padding-inline:7px}.site-header .header-actions{gap:3px}.site-header .header-actions .cpanel-access,.site-header .header-actions .round-button,.site-header .header-actions .cart-button,.site-header .mobile-toggle{width:34px;height:34px;min-width:34px}}
 </style>
+<style id="as-stats-style">
+.as-stats{--st-bg:#fff;--st-line:#d7e5ef;--st-text:#16334e;--st-muted:#506b81;--st-accent:#0875b8;position:relative;box-sizing:border-box;max-width:1200px;width:calc(100% - 40px);margin:26px auto 38px;padding:26px 30px;border:1px solid var(--st-line);border-radius:22px;background:linear-gradient(120deg,var(--st-bg),var(--st-bg));color:var(--st-text);box-shadow:0 10px 34px #173b5310;scroll-margin-top:150px}
+[data-theme="dark"] .as-stats{--st-bg:#14283c;--st-line:#34516a;--st-text:#e8f4ff;--st-muted:#b6c9da;--st-accent:#80d7ff}
+.as-stats-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}.as-stats-head h2{font-size:clamp(1.3rem,2.5vw,1.9rem);margin:5px 0;color:var(--st-text);line-height:1.2}.as-stats-head p{font-size:.86rem;color:var(--st-muted);margin:0;line-height:1.5}.as-stats-kicker{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--st-accent)}.as-stats-head a{font-size:.87rem;font-weight:700;color:var(--st-accent)}
+.as-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.as-stat{min-width:0;padding:9px 20px;text-align:center}.as-stat+.as-stat{border-left:1px solid var(--st-line)}.as-stat-number{display:block;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--st-accent);letter-spacing:-.045em}.as-stat-label{display:block;font-size:.95rem;font-weight:700;color:var(--st-text);margin-top:7px}.as-stat small{display:block;font-size:.78rem;color:var(--st-muted);line-height:1.45;margin-top:5px}.as-stats-head a:focus-visible{outline:3px solid var(--st-accent);outline-offset:4px}
+@media(max-width:600px){.as-stats{width:calc(100% - 24px);padding:18px 12px;margin:18px auto 25px;border-radius:16px}.as-stats-head{margin-bottom:15px;padding:0 5px}.as-stats-grid{gap:0}.as-stat{padding:7px 4px}.as-stat-number{font-size:2.1rem}.as-stat-label{font-size:.75rem;overflow-wrap:anywhere}.as-stat small{font-size:.67rem}.as-stats-head a{font-size:.8rem}}
+</style>
 </head>
 <body class="theme-light" data-theme="light">
 <dialog id="asPromoSplash" aria-labelledby="asps-title" aria-describedby="asps-description">
@@ -389,6 +396,25 @@ function resize(){close();placeTheme();if(!mq.matches)trigger?.removeAttribute("
 if(mq.addEventListener)mq.addEventListener("change",resize);else mq.addListener(resize);
 window.addEventListener("hashchange",close);
 placeTheme();sync();
+})();
+</script>
+<template id="as-stats-template"><section class="as-stats" aria-labelledby="as-stats-title"><div class="as-stats-head"><div><span class="as-stats-kicker">Nuestra experiencia en cifras</span><h2 id="as-stats-title">Tecnología que se transforma en soluciones</h2><p>Conoce los desarrollos, servicios y plataformas de Servicios Informáticos AS.</p></div><a href="#proyectos">Explorar portafolio ↗</a></div><div class="as-stats-grid"><div class="as-stat" aria-label="14 proyectos y soluciones en nuestro portafolio"><strong class="as-stat-number" data-as-count="14" aria-hidden="true">14</strong><span class="as-stat-label" aria-hidden="true">Proyectos y soluciones</span><small>En nuestro portafolio</small></div><div class="as-stat" aria-label="5 planes de desarrollo"><strong class="as-stat-number" data-as-count="5" aria-hidden="true">5</strong><span class="as-stat-label" aria-hidden="true">Planes de desarrollo</span><small>Para distintos negocios</small></div><div class="as-stat" aria-label="3 plataformas: Web, Android y Windows"><strong class="as-stat-number" data-as-count="3" aria-hidden="true">3</strong><span class="as-stat-label" aria-hidden="true">Plataformas</span><small>Web · Android · Windows</small></div></div></section></template>
+<script id="as-stats-script">
+(function(){
+"use strict";
+const app=document.getElementById("app"),tpl=document.getElementById("as-stats-template");if(!app||!tpl)return;
+let animated=false,observer=null,frame=0;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function stop(){observer?.disconnect();observer=null;cancelAnimationFrame(frame);}
+function animate(section){
+ if(animated||reduced.matches||!section.isConnected)return;
+ animated=true;observer?.disconnect();observer=null;
+ const nodes=[...section.querySelectorAll("[data-as-count]")],start=performance.now(),duration=1350;
+ function tick(now){if(!section.isConnected)return;const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);nodes.forEach(el=>el.textContent=String(Math.round(Number(el.dataset.asCount)*ease)));if(p<1)frame=requestAnimationFrame(tick);}
+ frame=requestAnimationFrame(tick);
+}
+function mount(){const route=(location.hash||"#inicio").slice(1);if(route!==""&&route!=="inicio"){stop();return;}const hero=app.querySelector("#hero"),pricing=app.querySelector("#as-web-pricing");if(!hero||!pricing||app.querySelector(".as-stats"))return;stop();const section=tpl.content.firstElementChild.cloneNode(true);pricing.before(section);if(animated||reduced.matches)return;if(typeof IntersectionObserver!=="function"){animate(section);return;}observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))animate(section);},{threshold:.25});observer.observe(section);}
+new MutationObserver(mount).observe(app,{childList:true});window.addEventListener("hashchange",mount);mount();
 })();
 </script>
 </body>
