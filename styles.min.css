@@ -1359,3 +1359,42 @@ body.theme-light .virtual-quote-footer{box-shadow:0 -10px 24px rgba(13,52,88,.08
   .virtual-panel.quote-mode .virtual-messages{display:none}
   .virtual-panel.quote-mode{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
 }
+
+
+/* AS Virtual - consent for optional sharing of future questions */
+.virtual-panel .virtual-share{flex:0 0 auto;padding:7px 14px 6px;border-top:1px solid var(--line);display:grid;gap:3px;color:var(--muted);background:rgba(25,230,255,.025)}
+.virtual-share label{display:flex;align-items:flex-start;gap:7px;color:var(--text);font-size:11px;line-height:1.3;cursor:pointer}
+.virtual-share input[type=checkbox]{flex:0 0 auto;width:15px;height:15px;margin:0;accent-color:#0d7eff}
+.virtual-share small{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+#virtualShareStatus:empty{display:none}
+.virtual-panel.quote-mode .virtual-share{display:none}
+.virtual-panel:not(.quote-mode) .virtual-messages{min-height:0}
+
+#virtualShareContact:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#virtualShareContact[hidden]{display:none}
+#virtualShareContact input{min-width:0;width:100%;font-size:11px;line-height:1.3;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text)}
+.virtual-panel:has(.virtual-contact.show) .virtual-share{display:none}
+@media(max-height:650px){
+  .virtual-panel .virtual-share{padding:5px 10px;gap:2px}
+  .virtual-share small{font-size:9.5px}
+}
+
+
+/* Form fields keep contrast even when the browser applies autofill. */
+.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select),
+body:not(.theme-light) .quote-form :is(input,textarea,select){color:#eaf4ff;background:#0b1b30;border-color:#45617b;color-scheme:dark;caret-color:#eaf4ff;min-width:0}
+.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea)::placeholder,
+body:not(.theme-light) .quote-form :is(input,textarea)::placeholder{color:#a4bdd5;opacity:1}
+body.theme-light .virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select),
+body.theme-light .quote-form :is(input,textarea,select){color:#0b253e;background:#fff;border-color:#8ca8bf;color-scheme:light;caret-color:#0b253e}
+body.theme-light .virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea)::placeholder,
+body.theme-light .quote-form :is(input,textarea)::placeholder{color:#526a80;opacity:1}
+.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select):focus-visible,
+.quote-form :is(input,textarea,select):focus-visible{outline:2px solid #0b7cf3;outline-offset:1px}
+.virtual-panel select option,body:not(.theme-light) .quote-form select option{background:#0b1b30;color:#eaf4ff}
+body.theme-light .virtual-panel select option,body.theme-light .quote-form select option{background:#fff;color:#0b253e}
+.virtual-contact-feedback{grid-column:1/-1;font-size:11px;line-height:1.4;color:#ffb5b5;display:block;padding:2px 0}
+body.theme-light .virtual-contact-feedback{color:#9d1827}
+.virtual-contact-feedback:empty{display:none}
+.virtual-panel .virtual-contact.show{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:560px){.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select){font-size:16px}}

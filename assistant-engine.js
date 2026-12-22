@@ -1,4 +1,4 @@
-/* Motor compartido de AS Virtual. No envía la conversación a terceros. */
+/* Motor compartido de AS Virtual. Responde localmente; el envío es opcional y se gestiona en la interfaz. */
 var ASAssistant = (function () {
   "use strict";
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
@@ -26,6 +26,26 @@ var ASAssistant = (function () {
     if (!s) return out("Cuéntame qué necesitas y te ayudo a definir el siguiente paso.",["Crear una página web","Necesito soporte","Ver proyectos"]);
     if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)( que tal| como estas)?$/.test(s))
       return out("¡Hola! Soy "+(cfg.assistant_name||"AS Virtual")+". ¿Qué necesitas para tu negocio?",["Crear una página web","Mejorar un sistema","Ver proyectos"]);
+
+    // Prices come from the public plan cards, not from a second hard-coded price list.
+    var webPlans=Array.isArray(input.webPlans)?input.webPlans:[];
+    var showPlan=function(route){return webPlans.find(function(p){return p.route===route;});};
+    var webIntent=/\b(web|pagina|paginas|sitio|landing|ecommerce|e commerce|tienda online|catalogo digital|plan emprendedor|plan profesional|plan empresarial)\b/.test(s) || /\b(cotizar|cotizacion|cotizaciones|presupuesto|precio|precios|cuanto cuesta)\b/.test(s)&&/^(web|tienda)$/.test(key);
+    var route="";
+    if(/\b(plan )?emprendedor\b/.test(s)&&webIntent || s==="emprendedor")route="web-emprendedor";
+    else if(/\b(plan )?empresarial\b/.test(s)&&webIntent || s==="empresarial")route="web-empresarial";
+    else if(/\b(tienda online|ecommerce|e commerce|carrito|vender online|venta online|vender en internet)\b/.test(s))route="web-tienda";
+    else if(/\b(catalogo digital|catalogo web|catalogo de productos|catalogo con whatsapp)\b/.test(s))route="web-catalogo";
+    else if(/\b(plan profesional|web profesional|pagina corporativa|web corporativa|sitio corporativo|varias secciones)\b/.test(s)||s==="profesional")route="web-profesional";
+    else if(/\b(landing page|pagina informativa|pagina sencilla|pagina basica|web basica)\b/.test(s))route="web-emprendedor";
+    var plan=showPlan(route);
+    var noInfra="Solo diseño y desarrollo. Dominio, hosting, servidores y servicios externos no incluidos. Alcance final e impuestos por confirmar.";
+    if(plan){
+      return out("Cotización preliminar · Plan "+plan.name+"\nDesde "+plan.price+" CLP por proyecto.\nIncluye: "+plan.includes.join("; ")+".\n"+noInfra+" ¿Quieres solicitar la cotización formal?",["Solicitar propuesta"],[{label:"Cotizar "+plan.name,action:plan.route},{label:"Dejar mis datos",action:"contact"}]);
+    }
+    if(webIntent&&webPlans.length&&/\b(cotiz\w*|presupuesto|precio\w*|valor\w*|cuanto|cuesta\w*|tarifa\w*|planes)\b/.test(s)){
+      return out("Estos son nuestros planes de desarrollo web (desde, CLP por proyecto):\n"+webPlans.map(function(p){return p.name+": "+p.price;}).join("\n")+"\n"+noInfra+"\n¿Qué tipo de web necesitas?",["Emprendedor","Profesional","Catálogo digital"],webPlans.map(function(p){return {label:"Cotizar "+p.name,action:p.route};}));
+    }
     if (/\b(persona|humano|asesor|administrador|administracion|contactarte|contactar|whatsapp|telefono|llamar)\b/.test(s))
       return out("Puedes escribirnos por WhatsApp"+(cfg.whatsapp?" al "+cfg.whatsapp:"")+" o dejar tu nombre y contacto aquí. El equipo revisará tu consulta; no puedo confirmar un horario de respuesta.",["Dejar mis datos"],[{label:"Abrir WhatsApp",action:"whatsapp"},{label:"Dejar mi consulta",action:"contact"}]);
     if (/\b(correo|email|e mail)\b/.test(s)&&!topic)
@@ -54,13 +74,13 @@ var ASAssistant = (function () {
     var price=/\b(precio|precios|cuanto|cuesta|cuestan|valor|valores|costo|tarifa|cobran)\b/.test(s)&&!/\b(tiempo|tarda|demora|plazo)\b/.test(s);
     if(price&&matches.length&&Number(matches[0].p.precio)>0) {
       var p=matches[0].p;
-      return out("El precio publicado de «"+p.nombre+"» es "+clp(p.precio)+" CLP. Cualquier personalización o servicio adicional se cotiza por separado.",["Solicitar propuesta"],[{label:"Ver catálogo",action:"catalog"}]);
+      return out("El precio publicado de «"+p.nombre+"» es "+clp(p.precio)+" CLP. Cualquier personalización o servicio adicional se cotiza por separado.",["Solicitar propuesta"],[{label:"Generar cotización PDF",action:"quote"},{label:"Ver catálogo",action:"catalog"}]);
     }
     if(price) return out("No tengo un precio publicado para "+(context?{web:"esa web",tienda:"esa tienda",gestion:"ese sistema",movil:"esa aplicación",integracion:"esa integración",datos:"ese trabajo con datos",soporte:"esa revisión"}[key]:"ese trabajo")+". El valor se define según el alcance. "+(context?context.question:"¿Qué necesitas desarrollar o mejorar?"),context?context.chips:["Página web","Sistema de gestión","Necesito soporte"]);
     if(/\b(plazo|demora|tarda|entrega|cuando estaria|cuanto tiempo)\b/.test(s))
       return out("El plazo debe confirmarlo el equipo después de revisar el alcance y la disponibilidad. ¿Tienes una fecha objetivo?",["Dejar mis datos","Solicitar propuesta"]);
     if(/\b(cotiz|cotizar|cotizacion|presupuesto|propuesta|proforma)\b/.test(s))
-      return out("Para preparar una propuesta, deja una breve descripción de lo que necesitas y un medio de contacto. El formulario permite enviar esos datos al equipo.",[],[{label:"Solicitar propuesta",action:"request"},{label:"Dejar mis datos aquí",action:"contact"}]);
+      return out("Para cotizar a medida, necesito el tipo de proyecto, las funciones principales, cuántos usuarios lo utilizarán y si requiere integraciones. El equipo confirmará el precio final. Si buscas un producto del catálogo, también puedes generar un PDF con su valor publicado.",[],[{label:"Solicitar propuesta",action:"request"},{label:"Dejar mis datos aquí",action:"contact"},{label:"Cotizar catálogo (PDF)",action:"quote"}]);
     if (/\b(dejar mis datos|quiero que me contacten|contactenme)\b/.test(s))
       return out("Completa tu nombre y un correo o WhatsApp en el formulario de este chat. Se enviará también el resumen de tu consulta.",[],[{label:"Completar contacto",action:"contact"}]);
     if (/\b(gracias|muchas gracias|perfecto|excelente)\b/.test(s)) return out("De nada. Si quieres avanzar, puedes enviar tu consulta al equipo.",["Solicitar propuesta","Ver proyectos"]);
