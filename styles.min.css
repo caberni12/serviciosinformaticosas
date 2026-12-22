@@ -1400,13 +1400,29 @@ body.theme-light .virtual-contact-feedback{color:#9d1827}
 @media(max-width:560px){.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select){font-size:16px}}
 
 
-/* When entering contact details, reserve room for the complete form and its submit button. */
-.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-compose,
-.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-bottom-actions,
-.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-quick{display:none!important}
-.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-messages{flex:0 1 48%;min-height:0}
-.virtual-panel:not(.quote-mode) .virtual-contact.show{display:grid;flex:1 1 auto;align-content:start;min-height:0;overflow-y:auto;padding:14px}
-.virtual-contact-heading{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:start}
-.virtual-contact-heading>div{display:grid;gap:4px}
-.virtual-contact-heading .virtual-quote-close{grid-column:2;grid-row:1}
-.virtual-contact .btn{width:100%;min-height:43px;align-self:start}
+
+/* AS Virtual details: a separate full-height view, never stacked over chat. */
+.virtual-panel .virtual-detail{display:none}
+.virtual-panel:is(.contact-mode,.share-mode) :is(.virtual-messages,.virtual-compose,.virtual-bottom-actions,.virtual-share,.virtual-quick,.virtual-quote-panel){display:none!important}
+.virtual-panel:is(.contact-mode,.share-mode) #virtualClear{display:none}
+.virtual-panel.contact-mode #virtualContactPanel.show,
+.virtual-panel.share-mode #virtualShareContact.show{display:flex!important;flex:1 1 0;min-height:0;overflow:hidden;padding:0;border:0;background:#0b1928;grid-template-columns:none}
+body.theme-light .virtual-panel:is(.contact-mode,.share-mode) .virtual-detail.show{background:#f6faff}
+.virtual-detail-form{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.virtual-detail-header{padding:17px 20px 8px;display:grid;gap:8px}
+.virtual-detail-back{display:flex;gap:8px;align-items:center;justify-self:start;border:0;border-radius:8px;background:transparent;color:#7ad9ff;font-size:13px;font-weight:750;padding:7px 0;cursor:pointer}
+body.theme-light .virtual-detail-back{color:#075cae}
+.virtual-detail-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid #3487be;background:#113655;color:#b7ebff;border-radius:14px;font-size:22px;margin-top:6px}
+body.theme-light .virtual-detail-icon{background:#e5f3fc;color:#075cae;border-color:#9dc8e5}
+.virtual-detail-header h2{font-family:inherit;font-size:21px;line-height:1.25;margin:0;color:var(--text)}
+.virtual-detail-header p{font-size:13px;line-height:1.48;color:var(--muted);margin:0}
+.virtual-detail-fields{display:grid;gap:9px;padding:12px 20px 20px;align-content:start;flex:1 0 auto}
+.virtual-detail-fields label{color:var(--text);font-size:13px;font-weight:700;margin-top:5px}
+.virtual-detail-fields label span{color:var(--cyan)}
+.virtual-detail-fields input{width:100%;min-width:0;min-height:46px;padding:11px 12px;font-size:15px!important;border:1px solid #45617b;border-radius:11px}
+.virtual-detail-note{font-size:11px;line-height:1.5;color:var(--muted);padding:5px 0}
+.virtual-detail-footer{flex:0 0 auto;position:sticky;bottom:0;padding:13px 20px 20px;background:#0b1928;border-top:1px solid var(--line);display:grid;gap:6px;z-index:1}
+body.theme-light .virtual-detail-footer{background:#f6faff}
+.virtual-detail-footer .btn{width:100%;min-height:45px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px}
+#virtualShareContact:not(.show){display:none}
+@media(max-width:560px){.virtual-panel:is(.contact-mode,.share-mode){height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px)}.virtual-detail-header{padding:12px 16px 8px}.virtual-detail-fields{padding:9px 16px 12px}.virtual-detail-fields input{font-size:16px!important}.virtual-detail-footer{padding:10px 16px 12px}}
