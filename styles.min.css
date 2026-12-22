@@ -1398,3 +1398,15 @@ body.theme-light .virtual-contact-feedback{color:#9d1827}
 .virtual-contact-feedback:empty{display:none}
 .virtual-panel .virtual-contact.show{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:560px){.virtual-panel :is(.virtual-contact,.virtual-quote-panel,.virtual-compose,#virtualShareContact) :is(input,textarea,select){font-size:16px}}
+
+
+/* When entering contact details, reserve room for the complete form and its submit button. */
+.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-compose,
+.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-bottom-actions,
+.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-quick{display:none!important}
+.virtual-panel:has(.virtual-contact.show):not(.quote-mode) .virtual-messages{flex:0 1 48%;min-height:0}
+.virtual-panel:not(.quote-mode) .virtual-contact.show{display:grid;flex:1 1 auto;align-content:start;min-height:0;overflow-y:auto;padding:14px}
+.virtual-contact-heading{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:start}
+.virtual-contact-heading>div{display:grid;gap:4px}
+.virtual-contact-heading .virtual-quote-close{grid-column:2;grid-row:1}
+.virtual-contact .btn{width:100%;min-height:43px;align-self:start}
