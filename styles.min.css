@@ -1486,3 +1486,21 @@ body.theme-light .virtual-msg.assistant .as-prototype-card{background:#fff;borde
 .as-prototype-art{position:relative;background:linear-gradient(145deg,#102e59,#058bd9);border-radius:5px;overflow:hidden}.as-prototype-art i{position:absolute;border:1px solid #c8f0ffb0;width:27px;height:27px;border-radius:8px;transform:rotate(35deg);left:30%;top:3px}.as-prototype-art i+i{width:17px;height:17px;left:52%;top:15px;background:#8de0fb40}
 .as-prototype-grid{height:34px;padding:5px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.as-prototype-grid i{border-radius:4px;background:linear-gradient(#b4d1e6 60%,#fff 60%)}
 .prototype-emprendedor .as-prototype-hero{background:#fff3e7}.prototype-emprendedor .as-prototype-art{background:linear-gradient(140deg,#ba643f,#ffc77f)}.prototype-catalogo .as-prototype-hero,.prototype-tienda .as-prototype-hero{height:33px;background:#f8edf3}.prototype-catalogo .as-prototype-grid,.prototype-tienda .as-prototype-grid{height:50px}.prototype-catalogo .as-prototype-grid i,.prototype-tienda .as-prototype-grid i{background:linear-gradient(#c0a8cd 66%,#fff 66%)}.prototype-tienda .as-prototype-art{background:linear-gradient(140deg,#a74a80,#f4a5c7)}.prototype-empresarial .as-prototype-hero{background:#dcefe9}.prototype-empresarial .as-prototype-art{background:linear-gradient(140deg,#0d5147,#40bba0)}
+
+/* Cotización web: vista independiente con campos legibles y pie fuera del scroll. */
+.virtual-panel.webquote-mode :is(.virtual-messages,.virtual-compose,.virtual-bottom-actions,.virtual-share,.virtual-quick,.virtual-quote-panel){display:none!important}
+.virtual-panel.webquote-mode #virtualClear{display:none}
+.virtual-panel.webquote-mode #virtualWebQuotePanel.show{display:flex!important;flex:1 1 0;min-height:0;overflow:hidden;background:#0b1928}
+body.theme-light .virtual-panel.webquote-mode #virtualWebQuotePanel.show{background:#f6faff}
+#virtualWebQuotePanel :is(input:not([type=checkbox]),select,textarea){min-width:0;width:100%;background:#0b1b30;color:#eaf4ff;border:1px solid #45617b;padding:10px 12px;border-radius:10px;font-size:15px;min-height:44px}
+body.theme-light #virtualWebQuotePanel :is(input:not([type=checkbox]),select,textarea){background:#fff;color:#0b253e;border-color:#8ca8bf}
+#virtualWebQuotePanel textarea{resize:vertical}
+.virtual-web-summary{background:#113655;border:1px solid #3876a3;border-radius:12px;padding:13px;color:#bdeaff;display:grid;gap:5px}
+body.theme-light .virtual-web-summary{background:#e8f5fd;color:#12456a;border-color:#9cc3e0}
+.virtual-web-summary strong{font-size:20px}.virtual-web-summary small{font-size:11px;line-height:1.4}.virtual-web-summary ul{font-size:12px;margin:4px 0;padding-left:20px}
+#virtualWebQuotePanel .virtual-web-consent{display:flex;align-items:flex-start;gap:8px;font-size:11px;font-weight:500;line-height:1.4}
+#virtualWebQuotePanel .virtual-web-consent input{width:16px;height:16px;flex:0 0 auto;accent-color:#0b7cf3}
+#virtualWebQuotePanel .virtual-web-consent span{color:var(--text)}
+.virtual-web-download{font-size:12px;text-align:center;color:var(--cyan);text-decoration:underline}
+#webQuoteStatus{color:var(--text)}.virtual-web-download[hidden]{display:none}
+@media(max-width:560px){.virtual-panel.webquote-mode{height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px)}#virtualWebQuotePanel :is(input:not([type=checkbox]),select,textarea){font-size:16px}}

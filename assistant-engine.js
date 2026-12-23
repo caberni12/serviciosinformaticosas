@@ -20,10 +20,18 @@ var ASAssistant = (function () {
     var previous=history.filter(function(m){return m.role==="assistant"&&m.topic;}).pop();
     // Accept natural greetings, including a greeting followed by a request.
     // Keep the rest of the message for intent matching; do not discard the request.
-    var greeting=/^(hola+|holi|buenas tardes|buenas noches|buenos dias|buen dia|buenas|hey|saludos)(?: (?:dot|as virtual|asistente|bot|equipo|amigo|amiga))?(?: (?:que tal|como estas|como estan|como va))?(?: |$)/;
-    var greetingMatch=s.match(greeting);
-    var greeted=!!greetingMatch;
-    if(greeted) s=s.slice(greetingMatch[0].length).trim();
+    var greeting=/^(?:muy )?(hola+|holi|buenas tardes|buenas noches|buenos dias|buen dia|buenas|hey|saludos)(?: (?:dot|as virtual|asistente|bot|equipo|amigo|amiga))?(?: |$)/;
+    var greeted=false,greetingMatch,greetingLabel="¡Hola!";
+    while((greetingMatch=s.match(greeting))){
+      greeted=true;
+      if(/buenos dias|buen dia/.test(greetingMatch[0]))greetingLabel="¡Buenos días!";
+      else if(/buenas tardes/.test(greetingMatch[0]))greetingLabel="¡Buenas tardes!";
+      else if(/buenas noches/.test(greetingMatch[0]))greetingLabel="¡Buenas noches!";
+      s=s.slice(greetingMatch[0].length).trim();
+    }
+    var socialCheck=/^(?:que tal|como estas|como estan|como va)(?: |$)/;
+    if(greeted&&socialCheck.test(s))s=s.replace(socialCheck,"").trim();
+    s=s.replace(/^(?:por favor|disculpa|disculpe|perdon) /,"").replace(/ (?:por favor|porfa|gracias)$/,"").trim();
     var topic=findTopic(s), key=topic?topic.key:(previous?previous.topic:"");
     var context=topics.find(function(t){return t.key===key;});
     var projects=(input.projects||[]).filter(function(p){return String(p.publicado||"SI").toUpperCase()==="SI"&&String(p.activo||"SI").toUpperCase()!=="NO";});
@@ -32,8 +40,8 @@ var ASAssistant = (function () {
     var matchedIndustry=Object.keys(industries).find(function(k){return industries[k].test(s);});
     var industry=matchedIndustry && matchedIndustry!=="servicios"?matchedIndustry:previous&&previous.industry||matchedIndustry||"servicios";
     if(!Object.prototype.hasOwnProperty.call(industries,industry))industry="servicios";
-    var stage="", planRoute="";
-    function out(text,chips,links) { return {text:(greeted&&s?"¡Hola! ":"")+text,suggestions:(chips||[]).slice(0,3),links:links||[],topic:key,industry:industry,stage:stage,planRoute:planRoute}; }
+    var stage="", planRoute="", techCategory="";
+    function out(text,chips,links) { return {text:(greeted&&s?greetingLabel+" ":"")+text,suggestions:(chips||[]).slice(0,3),links:links||[],topic:key,industry:industry,stage:stage,planRoute:planRoute,techCategory:techCategory}; }
     function withPreview(answer,route){
       var type=String(route||"web-profesional").replace(/^web-/,"");
       if(/^(emprendedor|profesional|catalogo|tienda|empresarial)$/.test(type)){
@@ -43,16 +51,18 @@ var ASAssistant = (function () {
       return answer;
     }
     if (!s&&greeted) {
-      var greetingText=/como estas|como estan|que tal|como va/.test(norm(raw))?"¡Hola! Muy bien, gracias.":"¡Hola! Qué gusto saludarte.";
-      return out(greetingText+" Soy "+(cfg.assistant_name||"AS Virtual")+", el asistente de Servicios Informáticos AS. ¿En qué puedo ayudarte hoy?",["Crear una página web","Mejorar un sistema","Ver precios web"]);
+      var greetingText=greetingLabel+(/como estas|como estan|que tal|como va/.test(norm(raw))?" Muy bien, gracias.":" Qué gusto saludarte.");
+      return out(greetingText+" Soy "+(cfg.assistant_name||"AS Virtual")+", el asistente de Servicios Informáticos AS. ¿En qué puedo ayudarte hoy?",["Ver precios web","Ver proyectos","Servicio técnico"]);
     }
     if (!s) return out("Cuéntame qué necesitas y te ayudo a definir el siguiente paso.",["Crear una página web","Necesito soporte","Ver proyectos"]);
+    if (/^(una consulta|consulta|quisiera consultar|tengo una pregunta|necesito ayuda|me puedes ayudar|me ayudas|tengo una duda)$/.test(s))
+      return out("Claro, cuéntame. ¿En qué te puedo ayudar?",["Ver precios web","Ver proyectos","Servicio técnico"]);
     if (/^(como estas|como estan|que tal|como va|todo bien)$/.test(s))
       return out("¡Todo bien, gracias! Estoy disponible para orientarte sobre nuestros servicios. ¿Qué necesitas?",["Crear una página web","Mejorar un sistema","Ver precios web"]);
     if (/^(quien eres|quien sos|como te llamas|eres (?:un )?(?:bot|robot|ia|inteligencia artificial|humano|humana)|estoy hablando con (?:un bot|una ia|una persona))$/.test(s))
       return out("Soy "+(cfg.assistant_name||"AS Virtual")+", el asistente automatizado de Servicios Informáticos AS. Puedo orientarte, consultar los planes publicados y ayudarte a preparar una solicitud. Si necesitas a una persona, puedes dejar tu consulta cuando prefieras.",["Ver servicios","Ver precios web","Hablar con una persona"]);
-    if (/^(?:que (?:hacen|haces|ofrecen|ofreces|servicios (?:tienen|ofrecen|prestan)|puedes hacer)|ver servicios|servicios|en que (?:me puedes|me pueden|puedes) ayudar)$/.test(s))
-      return out("Te podemos ayudar con desarrollo de páginas web y tiendas online, aplicaciones Android, sistemas administrativos, integraciones, bases de datos y soporte. ¿Qué proyecto tienes en mente?",["Crear una página web","Mejorar un sistema","Necesito soporte"]);
+    if (/^(?:que (?:hacen|haces|ofrecen|ofreces|servicios (?:tienen|tienes|ofrecen|ofreces|prestan|prestas)(?: disponibles)?|puedes hacer)|cuales son (?:sus|tus|los) servicios|ver servicios|servicios|en que (?:me puedes|me pueden|puedes) ayudar)$/.test(s))
+      return out("Ofrecemos desarrollo de páginas web y tiendas online, aplicaciones Android y web, sistemas empresariales, integraciones y servicio técnico de computadores (instalación, diagnóstico y mantención). También tenemos proyectos propios de etiquetado, logística, gestión, accesibilidad y otros rubros. ¿Qué necesitas resolver?",["Ver proyectos","Servicio técnico","Ver precios web"]);
     if (/^(adios|chao|chau|hasta luego|hasta pronto|nos vemos|que tengas buen dia)$/.test(s))
       return out("¡Hasta pronto! Gracias por visitar Servicios Informáticos AS. Aquí estaré si necesitas orientación.",[]);
 
@@ -75,14 +85,78 @@ var ASAssistant = (function () {
     var priorPlan=previous&&showPlan(previous.planRoute);
     function planAnswer(p,preview){
       key=p.route==="web-tienda"?"tienda":"web";planRoute=p.route;stage="plan";
-      var answer=out("Cotización preliminar · Plan "+p.name+"\nDesde "+p.price+" CLP por proyecto.\nIncluye: "+p.includes.join("; ")+".\n"+noInfra+"\n¿Quieres ver cómo podría quedar o solicitar una propuesta?",["Ver prototipo","Solicitar propuesta","Ver precios web"],[{label:"Cotizar "+p.name,action:p.route},{label:"Dejar mis datos",action:"contact"}]);
+      var answer=out("Cotización preliminar · Plan "+p.name+"\nDesde "+p.price+" CLP por proyecto.\nIncluye: "+p.includes.join("; ")+".\n"+noInfra+"\n¿Quieres ver cómo podría quedar o solicitar una propuesta?",["Ver prototipo","Solicitar propuesta","Ver precios web"],[{label:"Generar cotización PDF",action:"pdf-"+p.route},{label:"Solicitar propuesta formal",action:p.route}]);
       return preview?withPreview(answer,p.route):answer;
     }
     function tariffs(){
       key="web";stage="tarifas";
       if(!webPlans.length)return out("No pude cargar el tarifario oficial en este momento. Puedes consultar la sección Precios o dejar tu consulta; no voy a inventar valores.",["Ver prototipo"],[{label:"Consultar precios publicados",action:"prices"},{label:"Contactar",action:"contact"}]);
       var labels={"web-emprendedor":"página informativa","web-profesional":"sitio corporativo","web-catalogo":"productos y pedidos por WhatsApp","web-tienda":"carrito y pedidos online","web-empresarial":"sistemas a medida"};
-      return out("Estos son los precios publicados de desarrollo web:\n"+webPlans.map(function(p){return "• "+p.name+": desde "+p.price+" CLP · "+(labels[p.route]||"");}).join("\n")+"\n"+noInfra+"\n¿Cuál se ajusta mejor a tu negocio?",["Ver prototipo","Emprendedor","Profesional"],webPlans.map(function(p){return {label:"Cotizar "+p.name,action:p.route};}));
+      return out("Estos son los precios publicados de desarrollo web:\n"+webPlans.map(function(p){return "• "+p.name+": desde "+p.price+" CLP · "+(labels[p.route]||"");}).join("\n")+"\n"+noInfra+"\n¿Cuál se ajusta mejor a tu negocio?",["Ver prototipo","Emprendedor","Profesional"],webPlans.map(function(p){return {label:"Cotizar "+p.name+" (PDF)",action:"pdf-"+p.route};}));
+    }
+    // Read public project cards and respond with their verified descriptions and actual links.
+    var selectedNamed=projects.find(function(p){var title=norm(p.titulo||p.title);return title.length>3&&(s.includes(title)||title.includes(s)&&s.length>5);});
+    var asAliases=[{re:/\b(aslabel ?360|as label ?360|aslabelpro|label ?360|software de etiquetas|programa de etiquetas|etiquetado profesional)\b/,name:"aslabel360"},{re:/\b(mi mundo tea|mimundotea)\b/,name:"mi mundo tea"},{re:/\b(rapid ?flex)\b/,name:"rapidflex"},{re:/\b(as clear ?diag|cleardiag|diagnostico obd2)\b/,name:"as cleardiag"},{re:/\b(tv ale|tvale)\b/,name:"tv ale"},{re:/\b(sias cloud|siascloud)\b/,name:"sias cloud"},{re:/\b(e fleet mantenimiento|efleet mantenimiento)\b/,name:"e fleet mantenimiento"},{re:/\b(e fleet|efleet)\b/,name:"e fleet management"}];
+    if(!selectedNamed){var alias=asAliases.find(function(x){return x.re.test(s);});if(alias)selectedNamed=projects.find(function(p){return norm(p.titulo||p.title).includes(alias.name);});}
+    var portfolioAsk=/\b(portafolio|aplicaciones disponibles|programas disponibles|software disponible|productos propios|desarrollos propios|que aplicaciones|que programas|que software|que sistemas (?:tienen|ofrecen)|proyectos publicados|casos de exito|proyectos disponibles)\b/.test(s)||/\b(?:ver|mostrar|conocer|cuales|que|tienen|tienes|ofrecen|ofreces|listar|lista|mas)\b.*\bproyectos?\b|\bproyectos?\b.*\b(?:tienen|tienes|ofrecen|ofreces|disponibles?)\b/.test(s)||/^(?:proyectos?|ver mas proyectos)$/.test(s);
+    var techDevice=/\b(pc|pcs|computador(?:a|es|as)?|ordenador(?:es)?|notebooks?|laptops?|portatil(?:es)?|equipo de computacion|desktop|windows|office|drivers?|controladores?|impresoras?|wifi|ssd|disco duro|pantalla azul|virus|malware)\b/.test(s);
+    var techWork=/\b(servicio tecnico|soporte tecnico|reparacion|reparar|arreglar|diagnostico|formate\w*|reinstal\w*|instal\w*|lent[oa]|limpieza|mantencion|mantenimiento|actualiz\w*|cambiar|respaldo|respaldar|recuperacion|configur\w*|no prende|no enciende|no arranca|no inicia|se apaga|se pega|se congela|anda lento|funciona lento)\b/.test(s);
+    var techAsk=!selectedNamed&&!explicitWeb&&(techDevice&&(techWork||priceAsk)||/\b(servicio tecnico(?: de computadoras?)?|soporte tecnico de comput(?:adores|adoras)|formate\w*|reinstalar windows|instalacion de programas|instalar programas|instalacion de software|instalar software)\b/.test(s)||/^(?:instalacion|instalaciones|instalar)$/.test(s)||previous&&previous.topic==="tecnico"&&!portfolioAsk&&!/\b(aplicacion android|software a medida|sistema de gestion)\b/.test(s)&&(priceAsk||techWork||techDevice||/^(si|no|es lento|no funciona|instalacion|diagnostico)$/.test(s)));
+    function projectDetail(p){
+      key="proyectos";stage="proyecto";
+      var title=String(p.titulo||p.title),links=[{label:"Ver portafolio",action:"portfolio"}];
+      if(p.enlace_demo)links.unshift({label:p.enlace_titulo||"Ver demostración",url:p.enlace_demo});
+      if(p.archivo_url||p.enlace_descarga)links.push({label:"Ver descarga publicada",url:p.archivo_url||p.enlace_descarga});
+      if(priceAsk)links.push({label:"Consultar disponibilidad y precio",action:"contact"});
+      return out(title+": "+String(p.descripcion||p.text||"Consulta el detalle en nuestro portafolio.").slice(0,450)+(p.estado?"\nEstado publicado: "+p.estado+".":"")+(priceAsk?"\nPara confirmar licencia, precio o disponibilidad, revisa la ficha oficial o solicita una cotización.":"\n¿Te interesa conocer este proyecto o implementar algo similar?"),["Ver proyectos","Solicitar propuesta"],links);
+    }
+    function portfolioAnswer(includeTechnical){
+      key="proyectos";stage="portafolio";
+      if(!projects.length)return out("Puedes revisar las soluciones disponibles en el portafolio de AS. "+(includeTechnical?"También ofrecemos instalación, diagnóstico y mantención de computadores. ":"")+"¿Qué te interesa?",["Ver proyectos","Servicio técnico"],[{label:"Abrir portafolio",action:"portfolio"}]);
+      var list=projects;
+      if(/\b(etiquetas|codigos|qr|barras)\b/.test(s))list=projects.filter(function(p){return /etiquet|codigo|qr|barra/.test(norm((p.titulo||p.title)+" "+p.categoria+" "+p.descripcion));});
+      else if(/\b(logistica|flota|inventario|gestion|erp|clientes)\b/.test(s))list=projects.filter(function(p){return /logistica|flota|inventario|gestion|transporte|erp/.test(norm((p.titulo||p.title)+" "+p.categoria+" "+p.descripcion));});
+      else if(/\b(web|paginas|tiendas|sitios)\b/.test(s))list=projects.filter(function(p){return /web|tienda|reposteria|gastronomia|catalogo/.test(norm((p.titulo||p.title)+" "+p.categoria+" "+p.descripcion));});
+      if(!list.length)list=projects;
+      var visible=list.slice(0,20),answer=out((includeTechnical?"Sí, también realizamos servicio técnico de PC y notebooks: diagnóstico, instalación de Windows y software con licencia, limpieza, optimización y respaldos.\n\n":"")+"Estos son proyectos publicados de Servicios Informáticos AS:\n"+visible.map(function(p,i){return (i+1)+". "+(p.titulo||p.title)+" · "+String(p.categoria||p.estado||"Proyecto AS");}).join("\n")+"\nPuedes indicarme el nombre o número para conocer sus características, demostraciones y disponibilidad. No todos son productos comerciales.",visible.slice(0,3).map(function(p){return p.titulo||p.title;}),[{label:"Ver portafolio completo",action:"portfolio"},{label:"Servicio técnico",action:"technical"}]);
+      answer.project_ids=visible.map(function(p){return p.id;});return answer;
+    }
+    if(selectedNamed)return projectDetail(selectedNamed);
+    var priorList=history.filter(function(m){return m.role==="assistant"&&Array.isArray(m.project_ids);}).pop();
+    if(priorList&&/^(?:el |la )?(?:[1-9]|1[0-9]|20|primero|primera|segundo|segunda|tercero|tercera)$/.test(s)){
+      var num=s.match(/\d+/),idx=num?Number(num[0])-1:/segund/.test(s)?1:/tercer/.test(s)?2:0,chosen=projects.find(function(p){return String(p.id)===String(priorList.project_ids[idx]);});
+      if(chosen)return projectDetail(chosen);
+    }
+    if(portfolioAsk)return portfolioAnswer(techAsk||/\b(servicio tecnico|computadores|computadoras)\b/.test(s));
+    if(techAsk){
+      key="tecnico";stage="servicio-tecnico";
+      if(priceAsk&&previous&&previous.topic==="tecnico"&&previous.techCategory&&!techDevice&&!techWork){
+        techCategory=previous.techCategory;
+        return out("Para "+techCategory+" necesito conocer el equipo y los detalles del trabajo. No tenemos un precio fijo publicado para ese caso; el valor se confirma antes de realizar el servicio. ¿Qué marca y modelo es tu computador?",["Solicitar diagnóstico"],[{label:"Cotizar servicio técnico",action:"technical"},{label:"Dejar mis datos",action:"contact"}]);
+      }
+      var intro="Sí, ofrecemos servicio técnico de computadores y notebooks.";
+      var quoteNote=priceAsk?" No hay una tarifa fija publicada para este trabajo; el equipo confirma el costo según el diagnóstico, repuestos y licencias.":"";
+      var details,question;
+      if(/\b(formate\w*|reinstal\w*|instal\w*|windows|office|drivers?|controladores?)\b/.test(s)){
+        techCategory="la instalación";details=" Podemos instalar o reinstalar Windows, aplicaciones y controladores compatibles con tu equipo, usando licencias legítimas. Antes de formatear, conviene coordinar un respaldo de tus archivos.";
+        question=" ¿Qué necesitas instalar y qué marca/modelo de equipo tienes?";
+      }else if(/\b(virus|malware|lent[oa]|limpieza|optimiz\w*|se pega|se congela)\b/.test(s)){
+        techCategory="la optimización";details=" Podemos diagnosticar la causa de la lentitud, revisar almacenamiento, programas de inicio, estado general y posibles amenazas, y proponer limpieza u optimización.";
+        question=" ¿Desde cuándo ocurre y qué sistema operativo utilizas?";
+      }else if(/\b(impresoras?|wifi|redes?|internet|configur\w*)\b/.test(s)){
+        techCategory="la configuración";details=" Podemos revisar la configuración de impresoras, conexiones Wi-Fi, red local y controladores; la solución depende del dispositivo y acceso disponible.";
+        question=" ¿Qué dispositivo falla y qué mensaje aparece?";
+      }else if(/\b(no prende|no enciende|no arranca|no inicia|pantalla azul|se apaga|ssd|disco duro|memoria|ram|repar\w*)\b/.test(s)){
+        techCategory="el diagnóstico";details=" Podemos evaluar fallas de arranque, almacenamiento, memoria, temperatura y otros componentes. Cualquier repuesto o reparación se confirma después del diagnóstico.";
+        question=" ¿Qué falla exactamente, qué modelo es y aparece algún mensaje?";
+      }else if(/\b(respaldo|respaldar|recuperacion|archivos|datos perdidos)\b/.test(s)){
+        techCategory="la revisión de los datos";details=" Podemos revisar si es posible respaldar o recuperar los archivos y definir un plan seguro; no se garantiza la recuperación sin evaluar el disco.";
+        question=" ¿El equipo enciende y tienes acceso a los archivos?";
+      }else{
+        techCategory="el servicio técnico";details=" Atendemos diagnóstico de fallas, instalación y reinstalación de Windows, software y drivers, mantención, limpieza y optimización, respaldo de archivos y configuración de impresoras y redes.";
+        question=" ¿Qué problema presenta tu equipo o qué necesitas instalar?";
+      }
+      return out(intro+details+quoteNote+question+" Podemos coordinar la modalidad y disponibilidad con el equipo AS.",["Instalación de Windows","Computador lento","Solicitar diagnóstico"],[{label:"Cotizar servicio técnico",action:"technical"},{label:"Dejar mis datos",action:"contact"}]);
     }
     // Maintenance and improvements are not the same as a new development plan.
     if(/\b(mantencion|mantenimiento|soporte mensual|soporte anual)\b/.test(s)&&priceAsk){
@@ -118,15 +192,19 @@ var ASAssistant = (function () {
       stage="mejora";
       return out("Podemos revisar ese punto y priorizarlo según el impacto. ¿Qué tienes actualmente y qué resultado esperas conseguir? Si ya tienes una web, comparte su dirección en la solicitud; si es un sistema, describe el módulo y el problema.",["Solicitar propuesta","Dejar mis datos"],[{label:"Solicitar revisión",action:"contact"}]);
     }
+    if(previewAsk&&priceAsk&&explicitWeb&&!route)return withPreview(tariffs(),"web-profesional");
     if(previewAsk&&(explicitWeb||route||key==="web"||key==="tienda"||/\b(prototipo\w*|maqueta\w*|plantillas?|vista previa)\b/.test(s))){
       var demoRoute=route||(priorPlan&&priorPlan.route)||(key==="tienda"?"web-tienda":key==="gestion"?"web-empresarial":"web-profesional");
       if(matchedIndustry==="ropa"&&!route&&!priorPlan)demoRoute="web-catalogo";
       var demo=showPlan(demoRoute);key=demoRoute==="web-tienda"?"tienda":"web";stage="prototipo";planRoute=demoRoute;
-      return withPreview(out("Te muestro una demostración navegable de "+(demo?demo.name.toLowerCase():"página web")+" adaptada a un rubro de ejemplo. Puedes abrirla, cambiar de estilo y explorar el diseño. Es un prototipo ilustrativo, no un sitio definitivo. "+(demo?"El plan publicado parte desde "+demo.price+" CLP. ":"")+(matchedIndustry&&matchedIndustry!=="servicios"?"¿Te gustaría adaptar este estilo a tu negocio?":"¿Qué tipo de negocio tienes?"),["Prototipo tienda online","Prototipo catálogo digital","Ver precios web"],demo?[{label:"Cotizar "+demo.name,action:demo.route}]:[]),demoRoute);
+      return withPreview(out("Te muestro una demostración navegable de "+(demo?demo.name.toLowerCase():"página web")+" adaptada a un rubro de ejemplo. Puedes abrirla, cambiar de estilo y explorar el diseño. Es un prototipo ilustrativo, no un sitio definitivo. "+(demo?"El plan publicado parte desde "+demo.price+" CLP. ":"")+(matchedIndustry&&matchedIndustry!=="servicios"?"¿Te gustaría adaptar este estilo a tu negocio?":"¿Qué tipo de negocio tienes?"),["Prototipo tienda online","Prototipo catálogo digital","Ver precios web"],demo?[{label:"Cotizar "+demo.name+" (PDF)",action:"pdf-"+demo.route}]:[]),demoRoute);
     }
     var plan=showPlan(route);
     if(plan)return planAnswer(plan,true);
     if(priorPlan&&priceAsk&&!explicitWeb&&!topic)return planAnswer(priorPlan,true);
+    if(/\b(pdf|documento de cotizacion|cotizacion real|cotizacion formal)\b/.test(s)&&priceAsk&&!explicitWeb&&(!key||/^(web|tienda)$/.test(key))){
+      key="web";return out("Puedo preparar un PDF con los datos del cliente, el alcance y el precio base oficial del plan. El valor final e impuestos se confirman con el equipo AS.",["Ver precios web"],[{label:"Generar cotización web PDF",action:"web-pdf"}]);
+    }
     if(previous&&previous.stage==="mejora"&&priceAsk&&!explicitWeb){
       stage="mejora";
       return out("La mejora de un proyecto existente requiere revisar su estado, el código y las funciones solicitadas. No hay un precio fijo para esa intervención. Podemos preparar una propuesta según la revisión. ¿Qué necesitas cambiar exactamente?",["Solicitar diagnóstico","Dejar mis datos"],[{label:"Solicitar revisión",action:"contact"}]);
@@ -137,7 +215,7 @@ var ASAssistant = (function () {
     }
     if(explicitWeb&&priceAsk&&/\b(vender|venta|productos|ropa|catalogo|comercio)\b/.test(s)&&!route){
       key="web";stage="tarifas";var c=showPlan("web-catalogo"),t=showPlan("web-tienda");
-      if(c&&t)return withPreview(out("Para vender productos hay dos opciones: Catálogo digital desde "+c.price+" CLP (consultas y pedidos por WhatsApp) o Tienda online desde "+t.price+" CLP (carrito y gestión de pedidos). "+noInfra+" ¿Cómo prefieres recibir los pedidos?",["Catálogo digital","Tienda online","Ver precios web"],[{label:"Cotizar catálogo",action:c.route},{label:"Cotizar tienda",action:t.route}]),"web-catalogo");
+      if(c&&t)return withPreview(out("Para vender productos hay dos opciones: Catálogo digital desde "+c.price+" CLP (consultas y pedidos por WhatsApp) o Tienda online desde "+t.price+" CLP (carrito y gestión de pedidos). "+noInfra+" ¿Cómo prefieres recibir los pedidos?",["Catálogo digital","Tienda online","Ver precios web"],[{label:"Cotizar catálogo (PDF)",action:"pdf-"+c.route},{label:"Cotizar tienda (PDF)",action:"pdf-"+t.route}]),"web-catalogo");
     }
     if(webIntent&&priceAsk || !key&&/^(?:precios?|tarifas?|tarifario|planes|cuanto (?:cuesta|sale|vale)|que precios tienen|cuales son los precios|cuanto cobran|cuanto cobras)$/.test(s))return tariffs();
     if(/\b(dominio|hosting|alojamiento|servidor|servidores|infraestructura)\b/.test(s)&&(explicitWeb||key==="web"||key==="tienda"||priorPlan)){
@@ -168,7 +246,7 @@ var ASAssistant = (function () {
       if(selected.archivo_url||selected.enlace_descarga) links.push({label:"Descargar",url:selected.archivo_url||selected.enlace_descarga});
       return out((selected.titulo||selected.title)+": "+String(selected.descripcion||selected.text||"Consulta el detalle en nuestro portafolio.").slice(0,340)+ (selected.estado?"\nEstado: "+selected.estado+".":""),["Quiero algo similar","Solicitar propuesta"],links);
     }
-    if(/\b(proyectos|portafolio|trabajos|ejemplos|desarrollos|demostracion|demo|descargar)\b/.test(s)) {
+    if(/\b(portafolio|trabajos|ejemplos|demostracion|demo|descargar)\b/.test(s)) {
       if(!projects.length) return out("Puedes revisar los proyectos destacados y los prototipos disponibles en nuestra web. ¿Buscas una referencia para una página, tienda o sistema?",["Ver prototipo","Crear una página web","Sistema de gestión"],[{label:"Ver portafolio",action:"projects"}]);
       var visible=projects.slice(0,3);
       var result=out("Puedes revisar estos proyectos:\n"+visible.map(function(p,i){return (i+1)+". "+(p.titulo||p.title)+(p.estado?" · "+p.estado:"");}).join("\n")+"\n¿Cuál te interesa?",visible.map(function(p){return p.titulo||p.title;}),[{label:"Ver todo el portafolio",action:"projects"}]);
@@ -203,7 +281,7 @@ var ASAssistant = (function () {
     if(matches.length) return out("En el catálogo aparece «"+matches[0].p.nombre+"». "+String(matches[0].p.descripcion||"").slice(0,260),["Solicitar propuesta"],[{label:"Ver catálogo",action:"catalog"}]);
     if(/^(si|ok|dale|bueno|continuar)$/.test(s)&&previous)
       return out("Para continuar, puedes dejar tu contacto o enviar una solicitud con el detalle del proyecto.",[],[{label:"Dejar mi contacto",action:"contact"},{label:"Solicitar propuesta",action:"request"}]);
-    return out("No tengo información suficiente para responder eso con precisión. ¿Tu consulta es sobre una web, un sistema o un problema técnico?",["Página web","Sistema de gestión","Problema técnico"]);
+    return out("No tengo información suficiente para responder eso con precisión. ¿Tu consulta es sobre una web, un sistema o un problema técnico?",["Página web","Ver proyectos","Servicio técnico"]);
   }
   return {reply:reply,normalize:norm};
 })();
