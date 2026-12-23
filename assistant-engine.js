@@ -18,14 +18,30 @@ var ASAssistant = (function () {
     var raw=String(input.message||"").trim().slice(0,2000), s=norm(raw), cfg=input.config||{};
     var history=Array.isArray(input.history)?input.history.slice(-12):[];
     var previous=history.filter(function(m){return m.role==="assistant"&&m.topic;}).pop();
+    // Accept natural greetings, including a greeting followed by a request.
+    // Keep the rest of the message for intent matching; do not discard the request.
+    var greeting=/^(hola+|holi|buenas tardes|buenas noches|buenos dias|buen dia|buenas|hey|saludos)(?: (?:dot|as virtual|asistente|bot|equipo|amigo|amiga))?(?: (?:que tal|como estas|como estan|como va))?(?: |$)/;
+    var greetingMatch=s.match(greeting);
+    var greeted=!!greetingMatch;
+    if(greeted) s=s.slice(greetingMatch[0].length).trim();
     var topic=findTopic(s), key=topic?topic.key:(previous?previous.topic:"");
     var context=topics.find(function(t){return t.key===key;});
     var projects=(input.projects||[]).filter(function(p){return String(p.publicado||"SI").toUpperCase()==="SI"&&String(p.activo||"SI").toUpperCase()!=="NO";});
     var products=(input.products||[]).filter(function(p){return String(p.activo||"SI").toUpperCase()!=="NO";});
-    function out(text,chips,links) { return {text:text,suggestions:(chips||[]).slice(0,3),links:links||[],topic:key}; }
+    function out(text,chips,links) { return {text:(greeted&&s?"¡Hola! ":"")+text,suggestions:(chips||[]).slice(0,3),links:links||[],topic:key}; }
+    if (!s&&greeted) {
+      var greetingText=/como estas|como estan|que tal|como va/.test(norm(raw))?"¡Hola! Muy bien, gracias.":"¡Hola! Qué gusto saludarte.";
+      return out(greetingText+" Soy "+(cfg.assistant_name||"AS Virtual")+", el asistente de Servicios Informáticos AS. ¿En qué puedo ayudarte hoy?",["Crear una página web","Mejorar un sistema","Ver precios web"]);
+    }
     if (!s) return out("Cuéntame qué necesitas y te ayudo a definir el siguiente paso.",["Crear una página web","Necesito soporte","Ver proyectos"]);
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)( que tal| como estas)?$/.test(s))
-      return out("¡Hola! Soy "+(cfg.assistant_name||"AS Virtual")+". ¿Qué necesitas para tu negocio?",["Crear una página web","Mejorar un sistema","Ver proyectos"]);
+    if (/^(como estas|como estan|que tal|como va|todo bien)$/.test(s))
+      return out("¡Todo bien, gracias! Estoy disponible para orientarte sobre nuestros servicios. ¿Qué necesitas?",["Crear una página web","Mejorar un sistema","Ver precios web"]);
+    if (/^(quien eres|quien sos|como te llamas|eres (?:un )?(?:bot|robot|ia|inteligencia artificial|humano|humana)|estoy hablando con (?:un bot|una ia|una persona))$/.test(s))
+      return out("Soy "+(cfg.assistant_name||"AS Virtual")+", el asistente automatizado de Servicios Informáticos AS. Puedo orientarte, consultar los planes publicados y ayudarte a preparar una solicitud. Si necesitas a una persona, puedes dejar tu consulta cuando prefieras.",["Ver servicios","Ver precios web","Hablar con una persona"]);
+    if (/^(?:que (?:hacen|haces|ofrecen|ofreces|servicios (?:tienen|ofrecen|prestan)|puedes hacer)|ver servicios|servicios|en que (?:me puedes|me pueden|puedes) ayudar)$/.test(s))
+      return out("Te podemos ayudar con desarrollo de páginas web y tiendas online, aplicaciones Android, sistemas administrativos, integraciones, bases de datos y soporte. ¿Qué proyecto tienes en mente?",["Crear una página web","Mejorar un sistema","Necesito soporte"]);
+    if (/^(adios|chao|chau|hasta luego|hasta pronto|nos vemos|que tengas buen dia)$/.test(s))
+      return out("¡Hasta pronto! Gracias por visitar Servicios Informáticos AS. Aquí estaré si necesitas orientación.",[]);
 
     // Prices come from the public plan cards, not from a second hard-coded price list.
     var webPlans=Array.isArray(input.webPlans)?input.webPlans:[];
@@ -41,6 +57,7 @@ var ASAssistant = (function () {
     var plan=showPlan(route);
     var noInfra="Solo diseño y desarrollo. Dominio, hosting, servidores y servicios externos no incluidos. Alcance final e impuestos por confirmar.";
     if(plan){
+      key=plan.route==="web-tienda"?"tienda":"web";
       return out("Cotización preliminar · Plan "+plan.name+"\nDesde "+plan.price+" CLP por proyecto.\nIncluye: "+plan.includes.join("; ")+".\n"+noInfra+" ¿Quieres solicitar la cotización formal?",["Solicitar propuesta"],[{label:"Cotizar "+plan.name,action:plan.route},{label:"Dejar mis datos",action:"contact"}]);
     }
     if(webIntent&&webPlans.length&&/\b(cotiz\w*|presupuesto|precio\w*|valor\w*|cuanto|cuesta\w*|tarifa\w*|planes)\b/.test(s)){
@@ -84,6 +101,10 @@ var ASAssistant = (function () {
     if (/\b(dejar mis datos|quiero que me contacten|contactenme)\b/.test(s))
       return out("Completa tu nombre y un correo o WhatsApp en el formulario de este chat. Se enviará también el resumen de tu consulta.",[],[{label:"Completar contacto",action:"contact"}]);
     if (/\b(gracias|muchas gracias|perfecto|excelente)\b/.test(s)) return out("De nada. Si quieres avanzar, puedes enviar tu consulta al equipo.",["Solicitar propuesta","Ver proyectos"]);
+    if (key==="web"&&previous&&/^(para (?:mi |el )?(?:negocio|empresa|emprendimiento)|presentar(?: mi)? (?:negocio|empresa)|mostrar mis servicios|informativa|solo informacion|una sencilla)$/.test(s))
+      return out("Para presentar tu negocio te recomendaría una página informativa. Podemos incluir tus servicios, información de contacto y un diseño adaptable a celulares. ¿Quieres ver el plan Emprendedor o el Profesional?",["Emprendedor","Profesional","Ver precios web"]);
+    if (key==="web"&&previous&&/^(?:para vender|vender productos|quiero vender|ventas|venta de productos|vender por internet)$/.test(s))
+      return out("Para vender podemos preparar un catálogo digital o una tienda online con carrito. ¿Quieres recibir pedidos por WhatsApp o necesitas un carrito y pagos en línea?",["Catálogo digital","Tienda online","Necesito integrar pagos"]);
     if (/\b(menos de|productos|pagos|negocio|terreno|codigos qr|clientes|mi web actual|algo similar)\b/.test(s)&&previous&&context) {
       var answer={web:"Podemos organizar la web en servicios, proyectos y contacto, con un panel para actualizar el contenido.",tienda:"Anoto ese alcance para la tienda. El catálogo y la gestión de pedidos se pueden preparar en una primera etapa.",gestion:"Ese proceso puede organizarse con formularios, responsables y reportes. Para definirlo conviene revisar cómo lo haces actualmente.",movil:"Esa función puede formar parte de la aplicación; hay que revisar el flujo de trabajo y los equipos que utilizarán.",integracion:"Ese es un buen punto de partida. El equipo debe revisar la API disponible y las credenciales de prueba.",datos:"El siguiente paso es revisar la estructura y el acceso a la base de datos.",soporte:"Puedes incluir una captura o el texto del error cuando te comuniques con el equipo."}[key];
       return out(answer+" ¿Quieres enviar estos antecedentes para que te contacten?",["Dejar mis datos","Solicitar propuesta"]);
