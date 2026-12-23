@@ -23,7 +23,7 @@ CONEXIÓN
    Acceso: cualquier usuario.
 7. Copia la URL terminada en /exec.
 8. Abre config.js y reemplaza:
-   https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2cHT8oXn2xO9aTpcDtlIHV_0sjV3kg/exec
+   https://script.google.com/macros/s/AKfycbzhvP2y-XDMTEzcWqLkT0ZNsQL3NEWqV-3GV9NlG8LNcAIF30aoiU3p8WIMZ-phtEtkzw/exec
    por la URL real /exec.
 9. Publica los archivos de la raíz en GitHub Pages.
 

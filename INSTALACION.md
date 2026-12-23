@@ -63,7 +63,7 @@ NOVEDADES RÁPIDAS
 
 
 BACKEND GOOGLE APPS SCRIPT CONFIGURADO:
-https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2cHT8oXn2xO9aTpcDtlIHV_0sjV3kg/exec
+https://script.google.com/macros/s/AKfycbzhvP2y-XDMTEzcWqLkT0ZNsQL3NEWqV-3GV9NlG8LNcAIF30aoiU3p8WIMZ-phtEtkzw/exec
 
 - R3.6.7: CPANEL con botón hamburguesa, menú lateral deslizable y scroll vertical propio.
 - En escritorio el menú puede contraerse; en tablet/móvil funciona como slider/off-canvas con overlay.
@@ -79,7 +79,7 @@ https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2
 - Prueba rápida: abre la URL `/exec?action=health` después de desplegar la nueva versión.
 
 - R3.6.10: actualizada la URL oficial del Web App a:
-  https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2cHT8oXn2xO9aTpcDtlIHV_0sjV3kg/exec
+  https://script.google.com/macros/s/AKfycbzhvP2y-XDMTEzcWqLkT0ZNsQL3NEWqV-3GV9NlG8LNcAIF30aoiU3p8WIMZ-phtEtkzw/exec
 
 - R3.6.11: transporte Web/CPANEL -> Apps Script reemplazado por FORM + IFRAME con postMessage para evitar CORS y recibir confirmación real.
 - R3.6.11: SOLICITUDES valida que exista la hoja, usa lock, SpreadsheetApp.flush() e ID único.

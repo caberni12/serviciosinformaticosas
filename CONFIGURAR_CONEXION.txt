@@ -1,6 +1,4 @@
-1) Ejecuta Setup.gs -> instalarServiciosAS()
-2) Despliega Code.gs como Web App.
-3) Copia la URL que termina en /exec.
-4) Abre config.js.
-5) Reemplaza https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2cHT8oXn2xO9aTpcDtlIHV_0sjV3kg/exec por tu URL.
-6) Publica nuevamente los archivos en GitHub Pages.
+CONEXIÓN OFICIAL ACTUAL - R3.14.1
+https://script.google.com/macros/s/AKfycbzhvP2y-XDMTEzcWqLkT0ZNsQL3NEWqV-3GV9NlG8LNcAIF30aoiU3p8WIMZ-phtEtkzw/exec
+
+Los archivos config.js y config.min.js ya apuntan a esta implementación. El sitio público y CPANEL cargan config.min.js. No vuelvas a ejecutar instaladores ni a crear una base distinta. Para actualizar Apps Script, edita la implementación Web App existente y usa la nueva versión. Comprueba ?action=health antes de publicar cambios de conexión.

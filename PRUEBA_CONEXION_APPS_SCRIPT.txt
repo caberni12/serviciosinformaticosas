@@ -1,11 +1,6 @@
-PRUEBA DE CONEXION
+PRUEBA DE CONEXIÓN R3.14.1 - 23/12/2026
 
 Abrir:
-https://script.google.com/macros/s/AKfycbyu62h7FqjGNYjMbelH9wGfZazioE2j8MDGe92i2cHT8oXn2xO9aTpcDtlIHV_0sjV3kg/exec?action=health
+https://script.google.com/macros/s/AKfycbzhvP2y-XDMTEzcWqLkT0ZNsQL3NEWqV-3GV9NlG8LNcAIF30aoiU3p8WIMZ-phtEtkzw/exec?action=health
 
-Debe reportar:
-- ok: true
-- database: true
-- database_id: 1IGS1AerlI9tYLsB5PrM4WIhcm3wfvYMSzwymip6GCNI
-- database_name: SERVICIOS INFORMATICOS AS
-- sheet_solicitudes: true
+Respuesta verificada: ok=true, database=true, forced_official_db=true, name_matches_official=true, security_initialized=true, api_revision=R3.14.1, web_plan_quote_email=true. No se requiere volver a instalar la base de datos.
