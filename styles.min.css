@@ -1504,3 +1504,6 @@ body.theme-light .virtual-web-summary{background:#e8f5fd;color:#12456a;border-co
 .virtual-web-download{font-size:12px;text-align:center;color:var(--cyan);text-decoration:underline}
 #webQuoteStatus{color:var(--text)}.virtual-web-download[hidden]{display:none}
 @media(max-width:560px){.virtual-panel.webquote-mode{height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px)}#virtualWebQuotePanel :is(input:not([type=checkbox]),select,textarea){font-size:16px}}
+
+/* Photo-rich miniature for the live advisor. */
+.as-prototype-card .as-prototype-window{height:120px}.as-prototype-card .as-prototype-hero{height:63px}.as-prototype-card .as-prototype-art img{width:100%;height:100%;object-fit:cover;display:block}.as-prototype-card .as-prototype-grid{height:40px}.as-prototype-card.prototype-rubro-ropa .as-prototype-hero{background:#f0e6db}.as-prototype-card.prototype-rubro-gastronomia .as-prototype-hero{background:#f5e7c9}.as-prototype-card.prototype-rubro-belleza .as-prototype-hero{background:#f1e3ee}.as-prototype-card.prototype-rubro-construccion .as-prototype-hero{background:#e8e3d5}.as-prototype-card.prototype-rubro-logistica .as-prototype-hero{background:#d9eaf8}

@@ -1,0 +1,26 @@
+Fotografías ilustrativas para los prototipos web de Servicios Informáticos AS.
+Fuente de las fotografías: Pexels (https://www.pexels.com/license/). Las fotos de demostración no representan clientes, productos reales ni personal de Servicios Informáticos AS. Los identificadores corresponden a las páginas de las fotografías gratuitas en Pexels; archivos optimizados a WebP para la web.
+ropa: Pexels 4947543
+servicios 7651804
+gastronomia 18058361
+logistica 4483610
+belleza 7796980
+construccion 11312129
+ropa-polera 20669538
+ropa-blazer 9218536
+ropa-pantalon 20094389
+gastronomia-1 17565084
+gastronomia-2 18058358
+gastronomia-3 18058357
+belleza-1 7691103
+belleza-2 7795398
+belleza-3 19572635
+logistica-1 4277794
+logistica-2 4483862
+logistica-3 7019313
+servicios-1 7550396
+servicios-2 8134104
+servicios-3 7652183
+construccion-1 28405903
+construccion-2 7027061
+construccion-3 7482715
