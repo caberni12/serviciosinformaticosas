@@ -414,3 +414,103 @@ body.theme-light .wa-cloud-status.is-online{color:#087643;border-color:rgba(8,11
   .admin-action-toast{min-width:calc(100vw - 24px);bottom:14px;padding:11px 12px}
   .office-actions .btn{width:100%}
 }
+
+/* R3.14.1 - CPANEL: contraste explícito y legible en los dos temas.
+   Se conserva el color semántico de las acciones, sin verde claro sobre blanco. */
+body.admin-body.theme-light{
+  --cyan:#00647d;
+}
+body.admin-body.theme-light .btn-primary,
+body.admin-body.theme-light .virtual-admin-actions button.btn-primary{
+  background:linear-gradient(135deg,#075b9e,#06718c);color:#fff;border-color:#075b9e;
+}
+body.admin-body.theme-light .btn-primary:hover,
+body.admin-body.theme-light .virtual-admin-actions button.btn-primary:hover{
+  background:#075581;color:#fff;
+}
+body.admin-body.theme-light :is(.btn-glass,.btn-light,.btn-outline):not(.btn-whatsapp){
+  color:#163b55;background:#f2f7fb;border-color:#b8cde0;
+}
+body.admin-body.theme-light :is(.btn-glass,.btn-light,.btn-outline):not(.btn-whatsapp):hover{
+  color:#0a4b75;background:#e1eff9;border-color:#83afce;
+}
+body.admin-body.theme-light .virtual-admin-actions button:not(.btn-primary),
+body.admin-body.theme-light .btn-whatsapp{
+  color:#174f35;background:#e7f6ec;border-color:#9ac7ac!important;
+}
+body.admin-body.theme-light .virtual-admin-actions button:not(.btn-primary):hover,
+body.admin-body.theme-light .btn-whatsapp:hover{
+  color:#12432b;background:#d2efdf;border-color:#6ca884!important;
+}
+body.admin-body.theme-light .btn-whatsapp i,
+body.admin-body.theme-light .virtual-admin-actions button:not(.btn-primary) i{
+  color:inherit;
+}
+body.admin-body:not(.theme-light) .btn-whatsapp,
+body.admin-body:not(.theme-light) .virtual-admin-actions button:not(.btn-primary){
+  color:#cbf9da;background:#15382b;border-color:#337855!important;
+}
+body.admin-body:not(.theme-light) .btn-whatsapp i,
+body.admin-body:not(.theme-light) .virtual-admin-actions button:not(.btn-primary) i{color:inherit}
+body.admin-body:not(.theme-light) .btn-whatsapp:hover,
+body.admin-body:not(.theme-light) .virtual-admin-actions button:not(.btn-primary):hover{
+  color:#eaffef;background:#20513d;border-color:#64bd83!important;
+}
+body.admin-body.theme-light :is(.office-mini-btn,.request-quick-actions button,.category-manage-btn,.notification-panel-actions button,.notification-popup-actions button:first-child){
+  color:#075477;background:#eaf4fb;border-color:#b6d4e5;
+}
+body.admin-body.theme-light :is(.office-mini-btn,.request-quick-actions button,.category-manage-btn,.notification-panel-actions button,.notification-popup-actions button:first-child):hover{
+  color:#043957;background:#dceefa;
+}
+body.admin-body.theme-light .admin-nav button:hover,body.admin-body.theme-light .admin-nav button.active{
+  color:#075477;background:#e1eff9;
+}
+body.admin-body.theme-light .admin-theme-switch button i{color:#075477}
+body.admin-body.theme-light .row-actions button{color:#173b54;background:#f3f8fc;border-color:#bfd0df}
+body.admin-body.theme-light .row-actions button:hover{color:#0b456b;background:#e2eff9}
+body.admin-body.theme-light .row-actions .danger{color:#a12940;background:#fff1f3;border-color:#e6b9c1}
+body.admin-body.theme-light .row-actions .danger:hover{color:#8a1f35;background:#fbe2e6}
+body.admin-body.theme-light .online-pill,
+body.admin-body.theme-light .status-pill.is-active,
+body.admin-body.theme-light :is(.status-contactado,.status-contactada,.status-enviado,.status-enviada,.status-completado,.status-completada,.status-aprobado,.status-aprobada,.status-activo,.status-confirmado,.status-confirmada){
+  color:#175638;background:#e7f6ec;border-color:#a2cbb2;
+}
+body.admin-body.theme-light .online-pill.is-offline,
+body.admin-body.theme-light .status-pill.is-inactive,
+body.admin-body.theme-light :is(.status-cancelado,.status-cancelada,.status-rechazado,.status-rechazada){
+  color:#982d41;background:#fff0f2;border-color:#e8b5c0;
+}
+body.admin-body.theme-light .status-pill{
+  color:#26465d;background:#edf3f8;border-color:#c1d1df;
+}
+body.admin-body.theme-light :is(.status-pill.status-nuevo,.status-pill.status-nueva,.status-pill.status-pendiente,.status-pill.status-borrador){
+  color:#174d7a;background:#e6f1fb;border-color:#b6cfe6;
+}
+body.admin-body.theme-light :is(.status-pill.status-en_proceso,.status-pill.status-en-proceso){
+  color:#75510d;background:#fff4d9;border-color:#dfc584;
+}
+body.admin-body.theme-light :is(.status-pill.status-contactado,.status-pill.status-contactada,.status-pill.status-enviado,.status-pill.status-enviada,.status-pill.status-completado,.status-pill.status-completada,.status-pill.status-aprobado,.status-pill.status-aprobada,.status-pill.status-activo,.status-pill.status-confirmado,.status-pill.status-confirmada,.status-pill.is-active){
+  color:#175638;background:#e7f6ec;border-color:#a2cbb2;
+}
+body.admin-body.theme-light :is(.status-pill.status-cancelado,.status-pill.status-cancelada,.status-pill.status-rechazado,.status-pill.status-rechazada,.status-pill.is-inactive){
+  color:#982d41;background:#fff0f2;border-color:#e8b5c0;
+}
+body.admin-body:not(.theme-light) .status-pill.is-active,
+body.admin-body:not(.theme-light) .admin-login-server-status.is-online{
+  color:#afe9c8;background:#16382a;border-color:#3c8060;
+}
+body.admin-body:not(.theme-light) .status-pill.is-inactive,
+body.admin-body:not(.theme-light) .admin-login-server-status.is-offline{
+  color:#ffc0ca;background:#452531;border-color:#8b5262;
+}
+body.admin-body.theme-light .admin-login-server-status.is-online{color:#175638;background:#e7f6ec;border-color:#a2cbb2}
+body.admin-body.theme-light .admin-login-server-status.is-offline{color:#982d41;background:#fff0f2;border-color:#e8b5c0}
+body.admin-body.theme-light :is(button,a.btn):focus-visible{
+  outline:2px solid #075b9e;outline-offset:2px;
+}
+body.admin-body:not(.theme-light) :is(button,a.btn):focus-visible{
+  outline:2px solid #7ae7ff;outline-offset:2px;
+}
+body.admin-body.theme-light button:disabled{
+  opacity:.75;cursor:not-allowed;
+}
