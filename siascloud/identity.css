@@ -188,3 +188,44 @@ input::placeholder,textarea::placeholder{color:#607187}
 #boot #bootMessage:empty{display:none}
 @media(min-width:761px) and (max-height:620px){#boot .auth-identity{gap:13px;padding:20px 27px}#boot .auth-intro h1{font-size:30px;margin:8px 0}#boot .auth-workspace img{max-height:205px;object-fit:contain}#boot .auth-signoff{padding-top:10px}#boot .auth-card{padding:25px 28px;margin:20px 0}}
 @media(max-width:760px){#boot.auth-page{display:flex;flex-direction:column}#boot .auth-identity{border-right:0;border-bottom:3px solid #1b629b;min-height:0;padding:18px 20px;gap:0}#boot .auth-brand b{font-size:22px}#boot .auth-brand .identity-mark{width:43px;height:43px;flex-basis:43px}#boot .auth-intro,#boot .auth-workspace,#boot .auth-signoff{display:none}#boot .auth-card{width:min(465px,calc(100% - 28px));margin:22px 0 25px;padding:25px 23px}#boot .auth-card-brand{margin-bottom:18px;padding-bottom:16px}#boot .auth-card h2{font-size:27px}}
+
+
+/* B28.25: feedback del acceso corporativo, sólo en el formulario de login. */
+#boot #loginFeedback:empty{display:none}
+#boot #loginFeedback{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:11px;padding:12px 13px;margin:0;max-width:100%;border:1px solid #efb8bd;border-left:4px solid #b7353e;border-radius:8px;background:#fff4f4;color:#812b34;box-shadow:0 1px 3px #72222e09}
+#boot #loginFeedback .auth-feedback-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#fbdde0;color:#ae2f3b}
+#boot #loginFeedback .auth-feedback-icon svg{width:21px;height:21px}
+#boot #loginFeedback .auth-feedback-copy{min-width:0;overflow-wrap:anywhere}
+#boot #loginFeedback strong{display:block;color:#842c35;font-size:14px;font-weight:750;line-height:1.35;margin:0 0 3px}
+#boot #loginFeedback p{font-size:12px;line-height:1.45;color:#713943;margin:0}
+#boot #loginFeedback[data-kind=warning]{border-color:#e5c47a;border-left-color:#a96508;background:#fff9eb;color:#80500b}
+#boot #loginFeedback[data-kind=warning] .auth-feedback-icon{background:#f8e8ba;color:#945c08}
+#boot #loginFeedback[data-kind=warning] strong{color:#784a08}
+#boot #loginFeedback[data-kind=warning] p{color:#6c4c1c}
+#boot #loginForm input[aria-invalid=true]{border-color:#c34b55;background:#fffafb}
+#boot #loginForm input[aria-invalid=true]:focus-visible{outline-color:#b7353e}
+#boot #bootMessage:not(:empty){padding:10px 12px;border:1px solid #efb8bd;border-radius:8px;background:#fff4f4;color:#812b34;overflow-wrap:anywhere}
+#boot #bootMessage[data-kind=info]:not(:empty){border-color:#bed8ec;background:#edf6fc;color:#244f71}
+@media(max-width:400px){#boot #loginFeedback{grid-template-columns:28px minmax(0,1fr);padding:11px 10px;gap:9px}#boot #loginFeedback .auth-feedback-icon{width:28px;height:28px}}
+
+
+/* B28.25: carrusel visual del panel de acceso, con ritmo moderado y controles accesibles. */
+#boot .auth-carousel-frame{width:100%;aspect-ratio:1150/457;overflow:hidden;background:#edf3f8;position:relative}
+#boot .auth-carousel-frame img{display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+#boot .auth-carousel figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:7px 12px;min-height:46px}
+#boot #loginCarouselCaption{flex:1 1 150px;color:#e1ebf5;font-size:12px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+#boot .auth-carousel-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+#boot .auth-carousel-button,#boot .auth-carousel-dot{display:grid;place-items:center;flex:none;appearance:none;border:1px solid transparent;background:transparent;color:#d7e5f2;padding:0;cursor:pointer}
+#boot .auth-carousel-button{width:30px;height:30px;border-radius:7px;background:#2b4662;border-color:#496783}
+#boot .auth-carousel-button svg{width:16px;height:16px;pointer-events:none}
+#boot .auth-carousel-button:hover,#boot .auth-carousel-dot:hover{background:#385a79;color:white}
+#boot .auth-carousel-button:focus-visible,#boot .auth-carousel-dot:focus-visible{outline:2px solid #9bd9ff;outline-offset:1px}
+#boot .auth-carousel-dots{display:flex;align-items:center;gap:0}
+#boot .auth-carousel-dot{width:25px;height:30px;border-radius:7px}
+#boot .auth-carousel-dot::before{content:"";display:block;width:6px;height:6px;border-radius:6px;background:#8fa8bd}
+#boot .auth-carousel-dot[aria-current=true]::before{width:16px;height:6px;background:#83d5e7}
+#boot .auth-carousel-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(min-width:761px) and (max-height:620px){#boot .auth-carousel-frame{max-height:205px}}
+@media(max-width:760px){#boot .auth-carousel{display:none}}
+@media(prefers-reduced-motion:reduce){#boot .auth-carousel *{animation:none!important;transition:none!important}}
+@media(min-width:761px) and (min-height:621px) and (max-height:740px){#boot .auth-identity{padding-block:26px;gap:12px}}

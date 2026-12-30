@@ -23,7 +23,7 @@
     INVENTORY_VIEW:'Consultar inventario',INVENTORY_MANAGE:'Administrar inventario',
     CUSTOMER_VIEW:'Consultar clientes',CUSTOMER_MANAGE:'Administrar clientes',
     SUPPLIER_VIEW:'Consultar proveedores',SUPPLIER_MANAGE:'Administrar proveedores',
-    SALES_VIEW:'Consultar ventas',SALES_MANAGE:'Administrar ventas',PURCHASE_VIEW:'Consultar compras',
+    SALES_VIEW:'Consultar ventas',SALES_MANAGE:'Administrar ventas',ORDER_PREPARATION_MANAGE:'Gestionar preparación de pedidos',PURCHASE_VIEW:'Consultar compras',
     PURCHASE_MANAGE:'Administrar compras',WHOLESALE_VIEW:'Consultar mayoristas',
     WHOLESALE_MANAGE:'Administrar mayoristas',REPORT_VIEW:'Consultar reportes y libros',
     BILLING_VIEW:'Consultar documentos tributarios',BILLING_MANAGE:'Administrar facturación y configuración tributaria',

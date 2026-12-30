@@ -1,0 +1,81 @@
+/* B28.25 · Panel de seguimiento y pantalla de clientes */
+.order-preparation-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;padding:15px 18px;border-left:4px solid #147e91}
+.order-preparation-panel-copy{display:grid;gap:3px;min-width:200px}
+.order-preparation-panel-copy strong{font-size:1.05rem}
+.order-preparation-kicker{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#0f7184}
+.order-preparation-panel-copy small{font-size:.82rem;line-height:1.4;color:var(--muted,#536278)}
+.order-preparation-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.order-prep-tag{display:table;margin-top:5px;padding:4px 8px;font-size:.73rem;font-weight:700;border-radius:8px;line-height:1.25;white-space:normal;background:#e8eef4;color:#2a485f}
+.order-prep-received{background:#e7f0ff;color:#14468e}
+.order-prep-preparing{background:#fff3d0;color:#704400}
+.order-prep-ready{background:#dbf8e9;color:#07603d}
+.order-prep-delivered{background:#e8ebf0;color:#4c5362}
+.order-prep-action{white-space:normal!important}
+@media(max-width:800px){.order-preparation-panel{align-items:flex-start;flex-direction:column}.order-preparation-controls{justify-content:flex-start}}
+/* La TV usa paleta independiente y no hereda tema claro/oscuro ni menús ERP. */
+.order-tv-body{margin:0;background:#081727;color:#f2f8ff;font-family:Inter,Segoe UI,Arial,sans-serif}
+.order-tv-overlay{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#081727;color:#f2f8ff;font-family:Inter,Segoe UI,Arial,sans-serif}
+.order-tv-main,.order-tv-main *{box-sizing:border-box}
+.order-tv-main{min-height:100dvh;background:radial-gradient(ellipse at 100% 0,#193c57 0,transparent 50%),#081727;color:#f2f8ff;padding:clamp(16px,2.25vw,38px);display:flex;flex-direction:column;gap:clamp(13px,1.5vw,26px);font:normal 16px/1.35 Inter,Segoe UI,Arial,sans-serif;overflow:auto}
+.order-tv-main:fullscreen{width:100%;height:100%;margin:0}
+.order-tv-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.order-tv-brand{display:flex;align-items:center;gap:16px}
+.order-tv-brand img{width:clamp(45px,5.2vw,91px);height:auto;border-radius:18px;background:white;padding:7px}
+.order-tv-brand span{color:#70d3e8;font-size:clamp(10px,1vw,17px);font-weight:800;letter-spacing:.14em}
+.order-tv-brand h1{font-size:clamp(28px,3.7vw,62px);font-weight:800;letter-spacing:-.035em;margin:0;color:#f2f8ff;line-height:1.1}
+.order-tv-brand p{font-size:clamp(13px,1.4vw,24px);color:#b0c8dc;margin:4px 0 0}
+.order-tv-tools{display:flex;flex-wrap:wrap;gap:8px}
+.order-tv-tools button{font:inherit;font-size:clamp(12px,1.15vw,19px);font-weight:700;border:1px solid #47718f;color:#e7f4fd;background:#162f46;border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.2}
+.order-tv-tools button:hover{background:#2b506f}
+.order-tv-tools button:focus-visible{outline:3px solid #70d3e8;outline-offset:3px}
+.order-tv-tools button:disabled{opacity:.6;cursor:default}
+.order-tv-sound[aria-pressed=true]{background:#125844;border-color:#2b9a76}
+.order-tv-status{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #3b556a;border-bottom:1px solid #3b556a;padding:11px 0;color:#b9cbda;font-size:clamp(12px,1.15vw,19px)}
+.order-tv-connection:before{content:'';width:9px;height:9px;border-radius:50%;background:#e6a63b;margin-right:9px;display:inline-block}
+.order-tv-connection.connected:before{background:#42db98;box-shadow:0 0 10px #3dcf8a}
+.order-tv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(190px,1fr));gap:clamp(12px,1.35vw,26px);flex:1;align-content:start;min-height:0}
+.order-tv-card{--accent:#68aafa;--tint:#163454;background:#122638;border:1px solid #38566f;border-radius:18px;border-top:5px solid var(--accent);padding:clamp(15px,1.65vw,28px);min-width:0;display:grid;gap:18px;align-content:space-between}
+.order-tv-preparing{--accent:#f4b748;--tint:#493b21}
+.order-tv-ready{--accent:#60e2a8;--tint:#154d3d;background:#113a30;border-color:#347a61}
+.order-tv-delivered{--accent:#b4c4d6;--tint:#334758;opacity:.88}
+.order-tv-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
+.order-tv-card-head div{min-width:0;display:grid;gap:4px}
+.order-tv-card-head div>span{font-size:clamp(11px,1vw,17px);font-weight:800;letter-spacing:.16em;color:#b2c9dc}
+.order-tv-card-head strong{font-size:clamp(29px,3.0vw,60px);line-height:1;letter-spacing:-.02em;color:#f7fbff;overflow-wrap:anywhere}
+.order-tv-stage-badge{background:var(--tint);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:8px 12px;font-weight:800;font-size:clamp(12px,1.16vw,20px);white-space:normal}
+.order-tv-track{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:0}
+.order-tv-track li{display:grid;justify-items:center;align-content:start;gap:7px;position:relative;min-width:0;color:#9ab0c4;text-align:center;font-weight:700}
+.order-tv-track li:before{content:'';position:absolute;top:clamp(12px,1.2vw,21px);left:-50%;width:100%;height:3px;background:#455f75;z-index:0}
+.order-tv-track li:first-child:before{display:none}
+.order-tv-track li.complete:before,.order-tv-track li.current:before{background:var(--accent)}
+.order-tv-step-dot{position:relative;z-index:1;display:grid;place-items:center;background:#182d40;border:2px solid #5a778f;border-radius:50%;width:clamp(27px,2.5vw,46px);height:clamp(27px,2.5vw,46px);font-size:clamp(12px,1.4vw,22px)}
+.order-tv-track .complete .order-tv-step-dot{background:var(--accent);border-color:var(--accent);color:#0b2233}
+.order-tv-track .current .order-tv-step-dot{background:var(--tint);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent),transparent 76%)}
+.order-tv-track .current .order-tv-step-label{color:var(--accent)}
+.order-tv-step-label{font-size:clamp(10px,1.05vw,18px);line-height:1.25;overflow-wrap:anywhere;text-align:center}
+.order-tv-track small{font-size:clamp(10px,.9vw,16px);font-weight:500;color:#b4c8d8;min-height:1em}
+.order-tv-empty{grid-column:1/-1;grid-row:1/-1;display:grid;justify-items:center;align-content:center;text-align:center;padding:4vw;min-height:290px;border:1px dashed #476780;border-radius:22px;background:#10263a}
+.order-tv-empty>span{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;border:2px solid #77dcb6;color:#77dcb6;font-size:40px;margin-bottom:10px}
+.order-tv-empty h2{font-size:clamp(24px,3vw,44px);color:#f1f7ff;margin:0 0 8px}
+.order-tv-empty p{font-size:clamp(14px,1.5vw,24px);color:#b9ccdc;margin:0;max-width:760px}
+.order-tv-empty.order-tv-offline>span{border-color:#e6a63b;color:#e6a63b}
+.order-tv-footer{font-size:clamp(11px,1vw,17px);color:#a9bfd2;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.order-tv-closed{display:grid;place-items:center;min-height:100vh;color:#e4f4ff}
+@media(max-width:1099px){.order-tv-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(190px,1fr))}.order-tv-card-head strong{font-size:clamp(32px,4vw,48px)}}
+@media(max-width:689px){.order-tv-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(175px,1fr))}.order-tv-card{padding:14px}.order-tv-step-label{font-size:12px}.order-tv-brand p{font-size:13px}.order-tv-status{font-size:11px}.order-tv-footer{display:grid;gap:3px}}
+/* Altura real del monitor: las dos filas y el pie caben a 1366×697.
+   En monitores altos una fila se centra para no dejar huecos entre las etapas. */
+.order-tv-main{height:100dvh;min-height:0;padding:clamp(12px,1.8vw,30px);gap:clamp(10px,1.05vw,20px)}
+.order-tv-grid{grid-template-rows:repeat(2,minmax(175px,1fr));min-height:0;flex:1 1 auto}
+.order-tv-grid[data-rows="1"]{grid-template-rows:minmax(200px,1fr);align-items:center}
+.order-tv-grid[data-rows="1"] .order-tv-card{min-height:220px;max-height:310px}
+.order-tv-footer{flex-shrink:0}
+.order-tv-grid .order-tv-empty{min-height:180px}
+@media(max-width:689px){.order-tv-grid[data-rows="1"] .order-tv-card{min-height:180px}.order-tv-grid{grid-template-rows:repeat(2,minmax(155px,1fr))}}
+@media(max-height:780px) and (min-width:1100px){
+ .order-tv-main{padding:18px 24px;gap:12px}
+ .order-tv-top{gap:10px}.order-tv-brand h1{font-size:clamp(30px,3.3vw,51px)}.order-tv-brand img{width:62px}
+ .order-tv-status{padding:8px 0}.order-tv-tools button{padding:9px 11px}
+ .order-tv-card{padding:17px 20px;gap:12px}.order-tv-card-head strong{font-size:clamp(28px,2.8vw,44px)}
+ .order-tv-track li{gap:4px}
+}

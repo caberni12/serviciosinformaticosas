@@ -255,7 +255,41 @@
     }
   }
   function toast(msg, error=false){ if(!msg)return;const t=$("#toast"); t.textContent=msg; t.className=`toast show${error?" error":""}`; clearTimeout(toast.t); toast.t=setTimeout(()=>t.className="toast",3200); }
-  function bootMessage(msg=""){ $("#bootMessage").textContent=msg; }
+  function bootMessage(msg="",kind="error"){ const el=$("#bootMessage");el.dataset.kind=kind;el.textContent=msg; }
+  // Login presentation is separate from diagnostic API errors. Never expose internal
+  // codes, server messages, or hints to the unauthenticated user.
+  function clearLoginFeedback(){
+    const box=$("#loginFeedback");box.replaceChildren();box.removeAttribute("data-kind");
+    $$("#loginForm input[name=email],#loginForm input[name=password]").forEach(input=>{
+      input.removeAttribute("aria-invalid");input.removeAttribute("aria-describedby");
+    });
+  }
+  function loginFeedback(err){
+    clearLoginFeedback();bootMessage("");
+    const code=String(err?.code||"").toUpperCase(),detail=String(err?.message||"");
+    let kind="error",title="No pudimos iniciar sesión",message="Inténtalo nuevamente. Si el problema continúa, contacta al administrador de tu empresa.";
+    let invalid=false;
+    if(code==="LOGIN_INVALIDO"||/credenciales incorrectas|login[_ ]invalido/i.test(detail)){
+      title="Revisa tus credenciales";message="El correo electrónico o la contraseña no son correctos. Verifícalos e inténtalo nuevamente.";invalid=true;
+    }else if(code==="USUARIO_BLOQUEADO"||/temporalmente bloqueado|usuario[_ ]bloqueado/i.test(detail)){
+      kind="warning";title="Acceso temporalmente bloqueado";message="Por seguridad, espera antes de volver a ingresar. Si necesitas ayuda, contacta al administrador de tu empresa.";
+    }else if(code==="SESION_INVALIDA"||code==="SESION_NO_INICIADA"||/sesión (no válida|expiró|expirada)/i.test(detail)){
+      kind="warning";title="No se pudo comprobar la sesión";message="Vuelve a ingresar con tus credenciales. Si el problema continúa, contacta al administrador.";
+    }else if(err instanceof TypeError||/failed to fetch|networkerror|network request|load failed|sin conexión|no se confirmó la respuesta|respuesta inválida del servidor/i.test(detail)){
+      title="No pudimos conectar con el servidor";message="Comprueba tu conexión a internet y vuelve a intentarlo en unos minutos.";
+    }else if(code==="ACCESO_DENEGADO"||code==="NO_AUTORIZADO"){
+      kind="warning";title="Acceso no autorizado";message="Contacta al administrador de tu empresa para verificar tu acceso.";
+    }
+    const box=$("#loginFeedback");box.dataset.kind=kind;
+    // All markup is static; the actual message is assigned as plain text.
+    box.innerHTML='<div class="auth-feedback-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.8v4.7"/><circle cx="12" cy="16" r=".5"/></svg></div><div class="auth-feedback-copy"><strong></strong><p></p></div>';
+    $("strong",box).textContent=title;$("p",box).textContent=message;
+    if(invalid){
+      $$("#loginForm input[name=email],#loginForm input[name=password]").forEach(input=>{
+        input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby","loginFeedback");
+      });
+    }
+  }
   function documentErrorText(message){
     const errors={
       DOCUMENTO_CON_DTE_REQUIERE_NOTA_TRIBUTARIA:'Este documento tiene un DTE emitido o una emisión pendiente. Revisa su estado en Facturación; si ya está emitido, corresponde una nota tributaria.',
@@ -347,7 +381,7 @@
   window.SiasEnvironment?.init(refreshEnvironment);
   function hideAuthForms(){ ["#serverForm","#setupForm","#loginForm"].forEach(x=>$(x).classList.add("hidden")); $("#bootLoading").classList.add("hidden"); }
   function showServer(msg=""){ hideAuthForms(); $("#serverForm").classList.remove("hidden"); $("#serverForm [name=functions_url]").value=serverUrl(); bootMessage(msg); hideErpSplash(); }
-  function showLogin(msg=""){document.body.classList.remove("menu-open");$("#sidebar").classList.remove("open");if(location.hash)history.replaceState(null,"",location.href.split("#")[0]);clearInterval(environmentTimer);environmentTimer=null;environmentRequestId++;window.SiasEnvironment?.unavailable('Inicia sesión para comprobar el proveedor');window.SiasManual?.close();window.SiasManual?.setContext({route:"",allowedRoutes:[]});state.branchScope=null;updateDesktopTitle(); const notice=sessionStorage.getItem("sias_cleanup_notice")||"";sessionStorage.removeItem("sias_cleanup_notice");msg=msg||notice;state.viewRevision++;if(modal?.open)closeModal(true);$("#app").classList.add("hidden"); $("#boot").classList.remove("hidden"); hideAuthForms(); $("#loginForm").classList.remove("hidden"); bootMessage(msg); bindPasswordToggles($("#loginForm")); hideErpSplash(); }
+  function showLogin(msg=""){document.body.classList.remove("menu-open");$("#sidebar").classList.remove("open");if(location.hash)history.replaceState(null,"",location.href.split("#")[0]);clearInterval(environmentTimer);environmentTimer=null;environmentRequestId++;window.SiasEnvironment?.unavailable('Inicia sesión para comprobar el proveedor');window.SiasManual?.close();window.SiasManual?.setContext({route:"",allowedRoutes:[]});state.branchScope=null;updateDesktopTitle(); const notice=sessionStorage.getItem("sias_cleanup_notice")||"";sessionStorage.removeItem("sias_cleanup_notice");msg=msg||notice;state.viewRevision++;if(modal?.open)closeModal(true);$("#app").classList.add("hidden"); $("#boot").classList.remove("hidden"); hideAuthForms(); $("#loginForm").classList.remove("hidden"); clearLoginFeedback(); bootMessage(msg,"info"); bindPasswordToggles($("#loginForm")); hideErpSplash(); }
   function showSetup(){ hideAuthForms(); $("#setupForm").classList.remove("hidden"); bootMessage(""); bindPasswordToggles($("#setupForm")); hideErpSplash(); }
 
   async function boot(){
@@ -368,7 +402,13 @@
   $("#changeServerBtn").addEventListener("click",()=>showServer());
   if(cfg.fixedConnection) $("#changeServerBtn").classList.add("hidden");
   $("#setupForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Creando sistema…"); bootMessage(""); try{ const f=Object.fromEntries(formData(e.currentTarget)); await call("bootstrap",f); toast("Instalación inicial completada"); showLogin("Sistema creado. Ingresa con la clave que acabas de definir."); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
-  $("#loginForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Ingresando…"); bootMessage(""); try{ const f=Object.fromEntries(formData(e.currentTarget)); const r=await call("login",f); state.token=r.token; sessionStorage.setItem("sias_token",r.token); state.me=await call('me');startApp(true); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
+  $("#loginForm").addEventListener("input",()=>{if($("#loginFeedback").dataset.kind==="error"&&$("#loginForm input[name=email]").getAttribute("aria-invalid")==="true")clearLoginFeedback();});
+  $("#loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();const btn=e.submitter;setBusy(btn,true,"Ingresando…");clearLoginFeedback();bootMessage("");
+    try{const f=Object.fromEntries(formData(e.currentTarget));const r=await call("login",f);state.token=r.token;sessionStorage.setItem("sias_token",r.token);state.me=await call('me');startApp(true);}
+    catch(err){sessionStorage.removeItem("sias_token");state.token="";state.me=null;loginFeedback(err);}
+    finally{setBusy(btn,false);}
+  });
 
   const navItems=[
     ["importer","products","Importadores XLSX","IMPORT_VIEW","Administración"],

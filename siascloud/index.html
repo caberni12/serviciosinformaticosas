@@ -9,29 +9,30 @@
 <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123d83">
-  <title>SiasCloud ERP · B28.24</title>
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=B28-24-INICIO">
-  <link rel="icon" type="image/png" sizes="192x192" href="siascloud-icon-192.png?v=B28-24-INICIO">
-  <link rel="manifest" href="manifest.webmanifest?v=B28-24-INICIO">
-  <link rel="apple-touch-icon" href="siascloud-icon-192.png?v=B28-24-INICIO">
+  <title>SiasCloud ERP · B28.25</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=B28-25-PEDIDOS-TV">
+  <link rel="icon" type="image/png" sizes="192x192" href="siascloud-icon-192.png?v=B28-25-PEDIDOS-TV">
+  <link rel="manifest" href="manifest.webmanifest?v=B28-25-PEDIDOS-TV">
+  <link rel="apple-touch-icon" href="siascloud-icon-192.png?v=B28-25-PEDIDOS-TV">
   
   <meta name="msapplication-TileImage" content="siascloud-icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="operations.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="retail.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="pos.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="importers.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="hr-dashboard.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="bank-dashboard.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="record-filters.css?v=B28-24-INICIO">
-  <link rel="stylesheet" href="audit.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="sias-help.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="ui-layout.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="sias-environment.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="inicio.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="identity.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="enterprise.css?v=B28-24-INICIO">
-<link rel="stylesheet" href="color-workspace.css?v=B28-24-INICIO">
+  <link rel="stylesheet" href="styles.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="operations.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="retail.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="pos.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="importers.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="hr-dashboard.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="bank-dashboard.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="record-filters.css?v=B28-25-PEDIDOS-TV">
+  <link rel="stylesheet" href="audit.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="sias-help.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="ui-layout.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="sias-environment.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="inicio.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="identity.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="enterprise.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="color-workspace.css?v=B28-25-PEDIDOS-TV">
+<link rel="stylesheet" href="orders-preparation.css?v=B28-25-PEDIDOS-TV">
 </head>
 <body>
 
@@ -53,11 +54,30 @@
   <div class="auth-identity" aria-label="SiasCloud ERP">
     <div class="auth-brand"><div class="identity-mark"><img src="siascloud-icon-192.png" alt=""></div><div><b>SiasCloud<span> ERP</span></b><small>Soluciones empresariales AS</small></div></div>
     <div class="auth-intro"><span class="identity-kicker">GESTIÓN EMPRESARIAL</span><h1>Ventas, inventario<br>y administración.</h1><p>Un sistema de gestión para el trabajo diario de tu empresa.</p></div>
-    <figure class="auth-workspace"><div class="auth-workspace-caption"><span>ESPACIO DE TRABAJO</span><small>Vista de demostración</small></div><img src="login-workspace.webp?v=B28-24-INICIO" alt="Vista de demostración del módulo Inicio de SiasCloud ERP" width="1150" height="457"><figcaption>Accesos organizados según el perfil de cada usuario.</figcaption></figure>
+    <figure id="loginCarousel" class="auth-workspace auth-carousel" role="region" aria-roledescription="carrusel" aria-label="Demostración de módulos de SiasCloud ERP">
+      <div class="auth-workspace-caption"><span>ESPACIO DE TRABAJO</span><small>Vista de demostración</small></div>
+      <div class="auth-carousel-frame"><img id="loginCarouselImage" src="login-workspace.webp?v=B28-25-PEDIDOS-TV" alt="Vista de demostración del módulo Inicio de SiasCloud ERP" width="1150" height="457" decoding="async"></div>
+      <figcaption>
+        <span id="loginCarouselCaption">Inicio · Accesos por perfil</span>
+        <div class="auth-carousel-controls" hidden>
+          <button type="button" class="auth-carousel-button" data-carousel-play aria-label="Pausar carrusel" title="Pausar carrusel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+          </button>
+          <button type="button" class="auth-carousel-button" data-carousel-prev aria-label="Diapositiva anterior" title="Diapositiva anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <div class="auth-carousel-dots" role="group" aria-label="Elegir diapositiva"></div>
+          <button type="button" class="auth-carousel-button" data-carousel-next aria-label="Diapositiva siguiente" title="Diapositiva siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <span class="auth-carousel-sr" data-carousel-status role="status" aria-live="polite" aria-atomic="true"></span>
+      </figcaption>
+    </figure>
     <div class="auth-signoff"><span>Servicios Informáticos AS</span><span>SiasCloud ERP · Chile</span></div>
   </div>
   <div class="auth-card">
-    <div class="auth-card-brand"><img src="siascloud-icon-192.png" class="auth-mark" alt=""><div><b>SiasCloud ERP</b><small>B28.24 · Edición Enterprise</small></div></div>
+    <div class="auth-card-brand"><img src="siascloud-icon-192.png" class="auth-mark" alt=""><div><b>SiasCloud ERP</b><small>B28.25 · Edición Enterprise</small></div></div>
     <div id="bootLoading" class="center"><span class="spinner"></span><p>Conectando con SiasCloud ERP…</p></div>
     <form id="serverForm" class="hidden form-stack">
       <h2>Conectar servidor</h2>
@@ -79,6 +99,7 @@
     </form>
     <form id="loginForm" class="hidden form-stack">
       <div class="auth-login-heading"><span class="auth-access-label">ACCESO A TU EMPRESA</span><h2>Iniciar sesión</h2><p>Ingresa con las credenciales de tu cuenta.</p></div>
+      <div id="loginFeedback" class="auth-feedback" role="alert" aria-atomic="true"></div>
       <label>Correo electrónico<input name="email" type="email" required autocomplete="username" placeholder="nombre@empresa.cl"></label>
       <label>Contraseña<div class="password-field"><input id="erpLoginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Introduce tu contraseña"><button class="password-toggle" type="button" data-password-toggle="#erpLoginPassword" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
       <button class="btn primary auth-submit" type="submit">Ingresar a SiasCloud <span aria-hidden="true">→</span></button>
@@ -93,7 +114,7 @@
   <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><img src="siascloud-icon.png" alt=""></div>
-      <div class="brand-copy"><strong>SiasCloud ERP</strong><small id="siasReleaseVersion">B28.24 · Profesional</small></div>
+      <div class="brand-copy"><strong>SiasCloud ERP</strong><small id="siasReleaseVersion">B28.25 · Profesional</small></div>
       <button id="sidebarMenuBtn" class="sidebar-menu-toggle" type="button" aria-label="Alternar menú" title="Alternar menú"><span></span><span></span><span></span></button>
     </div>
     <div class="nav-caption">OPERACIÓN</div>
@@ -155,35 +176,37 @@
     <div id="modalActions" class="modal-actions"><button class="btn secondary" type="button" id="modalCancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div>
   </form>
 </dialog>
-<script src="sias-idioma.js?v=B28-24-INICIO"></script>
-<script src="sias-performance.js?v=B28-24-INICIO"></script>
-<script src="sias-document-viewer.js?v=B28-24-INICIO"></script>
-<script src="desktop-bridge.js?v=B28-24-INICIO"></script>
-<script src="splash.js?v=B28-24-INICIO"></script>
-<script src="config.js?v=B28-24-INICIO"></script>
-<script src="sias-connections.js?v=B28-24-INICIO"></script>
-<script src="operations.js?v=B28-24-INICIO"></script>
-<script src="retail-core.js?v=B28-24-INICIO"></script>
-<script src="pos-customers.js?v=B28-24-INICIO"></script>
-<script src="paper-ui.js?v=B28-24-INICIO"></script>
-<script src="pos.js?v=B28-24-INICIO"></script>
-<script src="retail.js?v=B28-24-INICIO"></script>
-<script src="xml-sax.js?v=B28-24-INICIO"></script>
-<script src="xlsx-xml-worker.js?v=B28-24-INICIO"></script>
-<script src="xlsx-zip-worker.js?v=B28-24-INICIO"></script>
-<script src="xlsx-reader.js?v=B28-24-INICIO"></script>
-<script src="import-core.js?v=B28-24-INICIO"></script>
-<script src="bulk-import.js?v=B28-24-INICIO"></script>
-<script src="dte-pdf.js?v=B28-24-INICIO"></script>
-<script src="importers.js?v=B28-24-INICIO"></script>
-<script src="finance-hr.js?v=B28-24-INICIO"></script>
-<script src="section-navigation.js?v=B28-24-INICIO"></script>
-<script src="record-filters.js?v=B28-24-INICIO"></script>
-<script src="hr-dashboard.js?v=B28-24-INICIO"></script>
-<script src="bank-dashboard.js?v=B28-24-INICIO"></script>
-<script src="sias-help.js?v=B28-24-INICIO"></script>
-<script src="sias-environment.js?v=B28-24-INICIO"></script>
-<script src="inicio.js?v=B28-24-INICIO"></script>
-<script src="app.js?v=B28-24-INICIO"></script>
+<script src="sias-idioma.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="sias-performance.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="sias-document-viewer.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="desktop-bridge.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="splash.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="config.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="sias-connections.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="orders-preparation.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="operations.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="retail-core.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="pos-customers.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="paper-ui.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="pos.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="retail.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="xml-sax.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="xlsx-xml-worker.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="xlsx-zip-worker.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="xlsx-reader.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="import-core.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="bulk-import.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="dte-pdf.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="importers.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="finance-hr.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="section-navigation.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="record-filters.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="hr-dashboard.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="bank-dashboard.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="sias-help.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="sias-environment.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="inicio.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="login-carousel.js?v=B28-25-PEDIDOS-TV"></script>
+<script src="app.js?v=B28-25-PEDIDOS-TV"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "version": "B28.24",
+  "version": "B28.25",
   "build": "C30-R26-SET-AUTO-PROGRESS",
   "assembled_at_utc": "2026-10-15",
   "modules_included": [
@@ -285,7 +285,7 @@
   "bank_account_holder_rut": true,
   "bank_account_holder_rut_required_and_validated": true,
   "existing_bank_accounts_editable": true,
-  "ui_release": "B28.24 · Inicio de sesión",
+  "ui_release": "B28.25 · Pedidos y pantalla TV",
   "section_navigation": {
     "hr": [
       "hr",
@@ -307,7 +307,7 @@
   },
   "desktop_resources_embedded": true,
   "window_title": "SiasCloud ERP 3.3.0.30.16 | estado red | fecha y hora | usuario | empresa",
-  "release_notes": "Inicio obligatorio tras login, recuperación de sesión y cambio de clave obligatorio. Conserva navegación interna, personalización, permisos y menú visual. Backend B28.19 sin cambios.",
+  "release_notes": "Avisos de acceso claros. Seguimiento operativo de pedidos y pantalla TV; requiere migración B28.25 para activar el seguimiento. Facturacion.cl permanece B28.19.",
   "release_hotfix": "C30 R26",
   "hotfix_scope": "Interruptores, controles de formulario, indicadores, grillas y modales adaptables",
   "ui_patch": "C30-R11-BARCODE-HEADER",
@@ -328,9 +328,10 @@
   "cleanup_guard": "CLEANUP_TEST_V2",
   "cleanup_requires_verified_company_backups": true,
   "cleanup_blocks_production": true,
-  "release_version": "3.3.0.30.28.24",
+  "release_version": "3.3.0.30.28.25",
   "installer_payload": "SIASZIP-B28-V001",
   "barcode_generator_included": false,
   "barcode_scan_retained": true,
-  "aslabelpro_launcher": "Native Windows installed app detection or official download; separate license"
+  "aslabelpro_launcher": "Native Windows installed app detection or official download; separate license",
+  "order_preparation": "B28.25"
 }
