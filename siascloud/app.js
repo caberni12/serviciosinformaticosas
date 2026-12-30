@@ -359,7 +359,7 @@
       cfg.checkBackendVersion(s.function_version);
       if(s.billing_mode!=='FACTURACION_CL_ONLY'){const error=new Error('Actualiza primero el backend B28.16 desde MENU_SIASCLOUD.bat, opción 8. Esta versión no usa el motor tributario propio.');error.code='BACKEND_VERSION_INCOMPATIBLE';throw error;}
       if(!s.installed){ showSetup(); return; }
-      if(state.token){ try{ const me=await call("me"); state.me=me; startApp(); return; }catch{} }
+      if(state.token){ try{ const me=await call("me"); state.me=me; startApp(true); return; }catch{} }
       showLogin();
     }catch(e){ const m=errorText(e,"Error de conexión"); if(cfg.fixedConnection){ hideAuthForms(); bootMessage(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar con el servidor configurado: ${m}`); hideErpSplash(); } else { showServer(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar: ${m}`); } }
   }
@@ -368,7 +368,7 @@
   $("#changeServerBtn").addEventListener("click",()=>showServer());
   if(cfg.fixedConnection) $("#changeServerBtn").classList.add("hidden");
   $("#setupForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Creando sistema…"); bootMessage(""); try{ const f=Object.fromEntries(formData(e.currentTarget)); await call("bootstrap",f); toast("Instalación inicial completada"); showLogin("Sistema creado. Ingresa con la clave que acabas de definir."); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
-  $("#loginForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Ingresando…"); bootMessage(""); try{ const f=Object.fromEntries(formData(e.currentTarget)); const r=await call("login",f); state.token=r.token; sessionStorage.setItem("sias_token",r.token); state.me=await call('me');startApp(); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
+  $("#loginForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Ingresando…"); bootMessage(""); try{ const f=Object.fromEntries(formData(e.currentTarget)); const r=await call("login",f); state.token=r.token; sessionStorage.setItem("sias_token",r.token); state.me=await call('me');startApp(true); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
 
   const navItems=[
     ["importer","products","Importadores XLSX","IMPORT_VIEW","Administración"],
@@ -467,7 +467,13 @@
     }catch(e){console.warn("No se pudo actualizar la campana",e);}
     finally{state.notificationBusy=false;}
   }
-  function startApp(){
+  // Al autenticar o recuperar una sesión, Inicio es obligatorio.
+  // Las actualizaciones internas conservan la ruta actual.
+  function startApp(sessionEntry=false){
+    if(sessionEntry){
+      history.replaceState(null,"","#inicio");
+      state.route="inicio";state.moduleRoute=null;
+    }
     hideErpSplash();
     $("#boot").classList.add("hidden"); $("#app").classList.remove("hidden");
     loadThemeSettings();
@@ -496,7 +502,7 @@
     refreshNotificationBell();
     clearInterval(state.notificationTimer);state.notificationTimer=setInterval(()=>{if(!document.hidden&&state.token&&state.me)refreshNotificationBell()},15000);
     const requested=location.hash.replace("#","");
-    navigate(requested||inicio.start());
+    navigate(sessionEntry?"inicio":(requested||inicio.start()));
   }
   function navigate(route){
     if(!state.me?.user||state.me.user.must_change_password)return;
@@ -679,7 +685,7 @@
   }
 
   function passwordModal(locked=false){
-    openModal(locked?"Cambio de clave obligatorio":"Cambiar mi clave",`<div class="form-stack"><label>Clave actual<input name="current_password" type="password" required autocomplete="current-password"></label><label>Nueva clave<input name="new_password" type="password" required minlength="10" autocomplete="new-password" placeholder="Mayúscula + minúscula + número"></label><label>Repetir nueva clave<input name="confirm_password" type="password" required minlength="10" autocomplete="new-password"></label><div class="section-note">La clave debe tener mínimo 10 caracteres, una mayúscula, una minúscula y un número.</div></div>`,async fd=>{const current=String(fd.get("current_password")||"");const next=String(fd.get("new_password")||"");const confirm=String(fd.get("confirm_password")||"");if(next!==confirm)throw new Error("Las nuevas claves no coinciden");await call("password.change",{current_password:current,new_password:next});state.me.user.must_change_password=false;if(locked)startApp();},"Cambiar clave",locked);
+    openModal(locked?"Cambio de clave obligatorio":"Cambiar mi clave",`<div class="form-stack"><label>Clave actual<input name="current_password" type="password" required autocomplete="current-password"></label><label>Nueva clave<input name="new_password" type="password" required minlength="10" autocomplete="new-password" placeholder="Mayúscula + minúscula + número"></label><label>Repetir nueva clave<input name="confirm_password" type="password" required minlength="10" autocomplete="new-password"></label><div class="section-note">La clave debe tener mínimo 10 caracteres, una mayúscula, una minúscula y un número.</div></div>`,async fd=>{const current=String(fd.get("current_password")||"");const next=String(fd.get("new_password")||"");const confirm=String(fd.get("confirm_password")||"");if(next!==confirm)throw new Error("Las nuevas claves no coinciden");await call("password.change",{current_password:current,new_password:next});state.me.user.must_change_password=false;if(locked)startApp(true);},"Cambiar clave",locked);
   }
   function forcePasswordChange(){passwordModal(true)}
 

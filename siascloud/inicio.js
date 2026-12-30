@@ -17,7 +17,7 @@ window.SiasInicio=function({state,can,items,icon,esc,navigate,allowedAll,loadOve
  const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const lookup=k=>allowed().find(x=>x[0]===k);
  const valid=()=>!!state.me?.user&&!state.me.user.must_change_password;
- const start=()=>options().sell&&lookup('pos')?'pos':options().pro&&lookup('dashboard')?'dashboard':'inicio';
+ const start=()=>'inicio';
  function drawer(open){
    const pinned=valid()&&selection!=='pos'&&options().pin!==false&&window.matchMedia('(min-width:1100px)').matches;
    el('app').classList.toggle('fixedMenu',!!pinned);
@@ -141,9 +141,9 @@ window.SiasInicio=function({state,can,items,icon,esc,navigate,allowedAll,loadOve
  function render(){
   const host=el('content'),o=options();
   if(state.route==='mas'){
-   host.innerHTML='<div class="sc-home"><div class="sc-heading"><h2>Más funciones</h2><button data-sc="inicio">Volver al inicio</button></div><input type="search" id="scQuery" placeholder="Buscar por nombre" aria-label="Buscar funciones"><div class="sc-prefs"><label><input type="checkbox" id="scPro" '+(o.pro?'checked':'')+'> Modo profesional</label>'+(lookup('pos')?'<label><input type="checkbox" id="scSell" '+(o.sell?'checked':'')+'> Entrar directamente a Vender</label>':'')+'<label class="pinChoice"><input type="checkbox" id="scPin" '+(o.pin!==false?'checked':'')+'> Fijar menú lateral</label></div><div class="sc-groups" id="scGroups">'+groupList('',o.pro)+'</div></div>';
+   host.innerHTML='<div class="sc-home"><div class="sc-heading"><h2>Más funciones</h2><button data-sc="inicio">Volver al inicio</button></div><input type="search" id="scQuery" placeholder="Buscar por nombre" aria-label="Buscar funciones"><div class="sc-prefs"><label><input type="checkbox" id="scPro" '+(o.pro?'checked':'')+'> Expandir áreas del directorio</label><label class="pinChoice"><input type="checkbox" id="scPin" '+(o.pin!==false?'checked':'')+'> Fijar menú lateral</label></div><div class="sc-groups" id="scGroups">'+groupList('',o.pro)+'</div></div>';
    el('scQuery').oninput=e=>el('scGroups').innerHTML=groupList(e.target.value,options().pro);
-   for(const [id,k] of [['scPro','pro'],['scSell','sell'],['scPin','pin']])if(el(id))el(id).onchange=e=>{save({[k]:e.target.checked});el('scQuery').oninput({target:el('scQuery')});refreshMenu();drawer(false)};
+   for(const [id,k] of [['scPro','pro'],['scPin','pin']])if(el(id))el(id).onchange=e=>{save({[k]:e.target.checked});el('scQuery').oninput({target:el('scQuery')});refreshMenu();drawer(false)};
    return;
   }
   const name=String(state.me.user.full_name||'').trim().split(/\s+/)[0];
