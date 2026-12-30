@@ -235,6 +235,28 @@ body{font-size:13px}
 #app #nav #navResults details{border:1px solid #ffffff12;border-radius:8px;background:#ffffff04;margin:3px 0}
 #app #nav #navResults details[open]{background:#ffffff08}
 #app #nav #navResults summary{min-height:29px;padding:6px 9px;line-height:15px;cursor:pointer;color:#dce8f7;font-weight:650}
-#app #nav #navResults details>.sc-route{margin:2px 4px;max-width:calc(100% - 8px);padding:7px 8px 7px 13px;min-height:31px}
+#app #nav #navResults details>.sc-route{margin:2px 4px;width:calc(100% - 8px);max-width:calc(100% - 8px);padding:7px 8px 7px 13px;min-height:31px}
 #app #nav #navResults details>.sc-route span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app #nav #navQuick[hidden]{display:none!important}
+
+/* B28.23 · feedback visual del slider: reposo, abierto, hover, selección y teclado. */
+#app #sidebar #nav #navResults details>summary{border-radius:7px;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+#app #sidebar #nav #navResults details[open]>summary{background:#244568;color:#e8f4ff;box-shadow:inset 3px 0 #6caaf2}
+#app #sidebar #nav .sc-route{transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+#app #sidebar #nav .sc-route.sc-active{background:#2161a8;color:#fff;border-color:#69a9ef;box-shadow:inset 4px 0 #a6d5ff}
+#app #sidebar #nav .sc-route.sc-active svg{color:#e7f3ff}
+@media(hover:hover){
+ #app #sidebar #nav #navResults details>summary:hover,
+ #app #sidebar #nav .sc-route:not(.sc-active):hover,
+ #app #sidebar .side-action:not(.danger-side):hover,
+ #app #sidebarMenuBtn:hover{background:#127b8b;color:white;box-shadow:inset 3px 0 #82f0e0,0 2px 10px #071d2b45}
+ #app #sidebar #nav .sc-route:not(.sc-active):hover svg{color:#b8fff1}
+ #app #sidebar #nav .sc-route.sc-active:hover{background:#337ec5;color:#fff;box-shadow:inset 4px 0 #c9eaff}
+ #app #sidebar .side-action.danger-side:hover{background:#a13545;color:#fff;box-shadow:inset 3px 0 #ffc0c7}
+}
+#app #sidebar #nav #navResults summary:focus-visible,
+#app #sidebar #nav .sc-route:focus-visible,
+#app #sidebar .side-action:focus-visible,
+#app #sidebarMenuBtn:focus-visible{outline:2px solid #a3fff1;outline-offset:-2px;background:#176b78;color:#fff}
+#app #sidebar #navSearch:focus{outline:2px solid #5ae6d6;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){#app #sidebar #nav .sc-route,#app #sidebar #nav #navResults details>summary{transition:none}}

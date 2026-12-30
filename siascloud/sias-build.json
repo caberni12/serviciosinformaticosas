@@ -1,5 +1,5 @@
 {
-  "version": "B28.22",
+  "version": "B28.23",
   "build": "C30-R26-SET-AUTO-PROGRESS",
   "assembled_at_utc": "2026-10-15",
   "modules_included": [
@@ -285,7 +285,7 @@
   "bank_account_holder_rut": true,
   "bank_account_holder_rut_required_and_validated": true,
   "existing_bank_accounts_editable": true,
-  "ui_release": "B28.22 · Menú lateral simple",
+  "ui_release": "B28.23 · Menú visual",
   "section_navigation": {
     "hr": [
       "hr",
@@ -307,7 +307,7 @@
   },
   "desktop_resources_embedded": true,
   "window_title": "SiasCloud ERP 3.3.0.30.16 | estado red | fecha y hora | usuario | empresa",
-  "release_notes": "Slider sin bloque de accesos rápidos, favoritos o recientes repetidos. Inicio y módulos agrupados, búsqueda y permisos intactos. Backend B28.19 sin cambios.",
+  "release_notes": "Respuesta visual al pasar el mouse, grupo abierto, selección activa y foco por teclado. Menú simple, login unificado y backend B28.19 sin cambios.",
   "release_hotfix": "C30 R26",
   "hotfix_scope": "Interruptores, controles de formulario, indicadores, grillas y modales adaptables",
   "ui_patch": "C30-R11-BARCODE-HEADER",
@@ -328,7 +328,7 @@
   "cleanup_guard": "CLEANUP_TEST_V2",
   "cleanup_requires_verified_company_backups": true,
   "cleanup_blocks_production": true,
-  "release_version": "3.3.0.30.28.22",
+  "release_version": "3.3.0.30.28.23",
   "installer_payload": "SIASZIP-B28-V001",
   "barcode_generator_included": false,
   "barcode_scan_retained": true,
