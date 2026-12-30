@@ -62,3 +62,15 @@
 .site-header .sias-web-access:focus-visible,.announcement-bar .sias-web-mobile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .announcement-bar .sias-web-mobile{display:none}
 @media(max-width:900px){.site-header .header-actions .sias-web-access{display:none}.announcement-bar{height:auto!important;min-height:34px;justify-content:center!important;gap:8px!important;padding:5px 8px!important;flex-wrap:wrap}.announcement-bar>span{display:none!important}.announcement-bar .sias-web-mobile{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border-radius:7px;background:#0759a7;color:#fff!important;letter-spacing:.025em;font-size:10px;text-transform:none;white-space:nowrap}.announcement-bar a{font-size:9px;letter-spacing:.06em}}
+
+/* Keep the close control in the actual viewport; never center overflowing content off-screen. */
+#asPromoSplash[open]{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:max(58px,calc(env(safe-area-inset-top,0px) + 54px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden}
+#asPromoSplash[open] .asps-shell{flex:0 0 auto;margin-block:auto;max-width:100%;min-width:0}
+#asPromoSplash[open]>.asps-close{position:fixed;top:max(8px,calc(env(safe-area-inset-top,0px) + 8px));right:max(12px,calc(env(safe-area-inset-right,0px) + 8px));z-index:20;width:44px;height:44px;box-shadow:0 4px 18px #0003;color:var(--text);background:var(--panel);border:1px solid var(--line);font-size:30px;line-height:1}
+#asPromoSplash[open]>.asps-close:focus-visible{outline-offset:2px}
+@media(max-height:720px) and (min-width:651px){
+ #asPromoSplash[open] .asps-shell{padding:19px 25px}
+ #asPromoSplash .asps-top{margin-bottom:10px}
+ #asPromoSplash .asps-media .as-product-screen{max-height:clamp(130px,35vh,270px)}
+ #asPromoSplash .asps-image-row img{max-height:clamp(55px,15vh,115px);object-fit:contain;background:#0b1d31}
+}

@@ -3,9 +3,9 @@ window.SiasInicio=function({state,can,items,icon,esc,navigate,allowedAll,loadOve
  const el=id=>document.getElementById(id);
  let selection=state.route;
  const groups=[
- ['Ventas',['pos','sales','orders','quotes','documents','billing','requests','wholesale']],
- ['Productos',['products','inventory','movements','prices','receipts','warehouses','supplies','purchases','suppliers','importer']],
- ['Clientes',['customers','credits']],['Caja',['cash']],['Reportes',['reports','dashboard','books']],
+ ['Ventas y documentos',['pos','sales','orders','quotes','documents','billing','requests','wholesale']],
+ ['Productos y stock',['products','inventory','movements','prices','receipts','warehouses','supplies','purchases','suppliers','importer']],
+ ['Clientes y créditos',['customers','credits']],['Caja y cierres',['cash']],['Reportes y análisis',['reports','dashboard','books']],
  ['Equipo',['staff','hr',...items.map(x=>x[0]).filter(k=>k.startsWith('hr-'))]],['Finanzas',['banks',...items.map(x=>x[0]).filter(k=>k.startsWith('banks-'))]],['Facturación',['billing-provider','print-formats']],['Integraciones',['aslabelpro']],
  ['Administración',['companies','sellers','users','security','modules','audit','settings','connections','store','notifications']]];
  const titles={pos:'Vender',sales:'Ventas',dashboard:'Resumen del negocio',cash:'Caja',products:'Mis productos',movements:'Movimientos de stock',importer:'Importar desde Excel',hr:'Recursos humanos',banks:'Bancos y tesorería'};
@@ -29,35 +29,29 @@ window.SiasInicio=function({state,can,items,icon,esc,navigate,allowedAll,loadOve
    if(open&&!pinned)el('navSearch')?.focus();
  }
  function routeButton(x){const active=selection===x[0];return '<button type="button" class="sc-route'+(active?' sc-active':'')+'" data-sc="'+x[0]+'" title="'+esc(label(x))+'" aria-label="'+esc(label(x))+'"'+(active?' aria-current="page"':'')+'>'+icon(x[1])+'<span>'+esc(label(x))+'</span></button>'}
- const mainRoutes=['pos','sales','products','customers','cash','reports','sellers','settings'];
  function specialRoute(k,text,ico){return routeButton([k,ico,text])}
- function quickNav(){return '<div class="pro-nav-quick"><h4 class="pro-quick-title">ESPACIO DE TRABAJO</h4>'+specialRoute('inicio','Inicio','dashboard')+links(mainRoutes)+specialRoute('mas','Más módulos','modules')+'</div>'}
- function groupList(q='',wide=false,excluded=[]){
+ // Inicio ya reúne los accesos prioritarios. El slider solo organiza los módulos por área.
+ function quickNav(){return '<div class="pro-nav-quick slider-minimal">'+specialRoute('inicio','Inicio','dashboard')+'<div class="compact-directory-only">'+specialRoute('mas','Directorio de módulos','modules')+'</div></div>'}
+ function groupList(q='',wide=false,excluded=[],showStars=true){
    const list=allowed(),seen=new Set(excluded),parts=[];
    const section=(title,ids)=>{
-    const rows=ids.map(k=>list.find(x=>x[0]===k)).filter(Boolean).filter(x=>!seen.has(x[0])&&norm([title,label(x),x[2],x[0]].join(' ')).includes(norm(q)));
+    const rows=[...new Set(ids)].map(k=>list.find(x=>x[0]===k)).filter(Boolean).filter(x=>!seen.has(x[0])&&norm([title,label(x),x[2],x[0]].join(' ')).includes(norm(q)));
     if(!rows.length)return;
     rows.forEach(x=>seen.add(x[0]));
-    parts.push('<details '+(q||wide||rows.some(x=>x[0]===selection)?'open':'')+'><summary>'+esc(title)+'</summary>'+rows.map(x=>'<div class="sc-row">'+routeButton(x)+'<button type="button" class="sc-star" aria-label="Favorito: '+esc(label(x))+'" aria-pressed="'+(options().stars||[]).includes(x[0])+'" data-star="'+x[0]+'">'+((options().stars||[]).includes(x[0])?'★':'☆')+'</button></div>').join('')+'</details>');
+    const body=rows.map(x=>showStars?'<div class="sc-row">'+routeButton(x)+'<button type="button" class="sc-star" aria-label="Favorito: '+esc(label(x))+'" aria-pressed="'+(options().stars||[]).includes(x[0])+'" data-star="'+x[0]+'">'+((options().stars||[]).includes(x[0])?'★':'☆')+'</button></div>':routeButton(x)).join('');
+    parts.push('<details '+(q||wide||rows.some(x=>x[0]===selection)?'open':'')+'><summary>'+esc(title)+'</summary>'+body+'</details>');
    };
    groups.forEach(([title,ids])=>section(title,ids));
-   section('Más funciones',list.filter(x=>!seen.has(x[0])&&(q||wide||!/^hr-|^banks-/.test(x[0]))).map(x=>x[0]));
+   section('Más funciones',list.filter(x=>!seen.has(x[0])).map(x=>x[0]));
    return parts.join('')||'<p>Sin coincidencias</p>';
  }
  function links(ids){return (ids||[]).map(lookup).filter(Boolean).map(routeButton).join('')}
  function refreshMenu(){
   if(!valid())return;
-  const q=(el('navSearch')?.value||'').trim(),o=options(),quick=el('navQuick');
-  // Each authorized route appears once. Search temporarily replaces the quick,
-  // favorite and recent sections so every matching route has one result.
+  const q=(el('navSearch')?.value||'').trim(),quick=el('navQuick');
   if(quick){quick.hidden=!!q;quick.innerHTML=q?'':quickNav();}
-  if(q){el('navResults').innerHTML='<h4>Resultados de búsqueda</h4>'+groupList(q,true);return;}
-  const seen=new Set(mainRoutes.filter(lookup));
-  const distinct=ids=>[...new Set(ids||[])].filter(k=>{if(!lookup(k)||seen.has(k))return false;seen.add(k);return true;});
-  const favorites=distinct(o.stars),recent=distinct(o.recent);
-  const starred=favorites.map(k=>'<div class="sc-row">'+routeButton(lookup(k))+'<button type="button" class="sc-star" aria-label="Quitar favorito: '+esc(label(lookup(k)))+'" aria-pressed="true" data-star="'+esc(k)+'">★</button></div>').join(''),last=links(recent);
-  const groupsMarkup=groupList('',o.pro,[...seen]);
-  el('navResults').innerHTML=(starred?'<h4>Favoritos</h4>'+starred:'')+(last?'<h4>Recientes</h4>'+last:'')+(groupsMarkup==='<p>Sin coincidencias</p>'?'':'<h4>Otros módulos</h4>'+groupsMarkup);
+  // No repetir accesos rápidos, favoritos ni recientes; siguen disponibles desde Inicio.
+  el('navResults').innerHTML=(q?'<h4>Resultados</h4>':'<h4>Áreas de trabajo</h4>')+groupList(q,!!q,[],false);
  }
  function init(){
   const n=el('nav');n.innerHTML='<div id="navQuick">'+quickNav()+'</div><div class="pro-nav-search"><input id="navSearch" type="search" placeholder="Buscar módulo…" aria-label="Buscar función"></div><div id="navResults"></div>';

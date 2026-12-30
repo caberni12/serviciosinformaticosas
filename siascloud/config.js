@@ -7,9 +7,9 @@ window.SIASCLOUD_CONFIG = {
   facturacionFunction: "siascloud-facturacion",
   storeSlug: "",
   version: "3.3.0",
-  releaseVersion: "3.3.0.30.28.21",
-  releaseLabel: "B28.21 · Login unificado",
-  releaseBuild: "B28.21-LOGIN-UNIFICADO",
+  releaseVersion: "3.3.0.30.28.22",
+  releaseLabel: "B28.22 · Menú simple",
+  releaseBuild: "B28.22-SLIDER-SIMPLE",
   build: "3.3.0-C7-MOTOR-BANCARIO-20261008",
   checkBackendVersion(backendVersion) {
     const parse=value=>{const match=String(value||'').trim().match(/^(\d+)\.(\d+)\.(\d+)$/);return match?match.slice(1).map(Number):null;};
