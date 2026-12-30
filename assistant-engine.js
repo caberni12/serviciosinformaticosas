@@ -94,6 +94,10 @@ var ASAssistant = (function () {
       var labels={"web-emprendedor":"página informativa","web-profesional":"sitio corporativo","web-catalogo":"productos y pedidos por WhatsApp","web-tienda":"carrito y pedidos online","web-empresarial":"sistemas a medida"};
       return out("Estos son los precios publicados de desarrollo web:\n"+webPlans.map(function(p){return "• "+p.name+": desde "+p.price+" CLP · "+(labels[p.route]||"");}).join("\n")+"\n"+noInfra+"\n¿Cuál se ajusta mejor a tu negocio?",["Ver prototipo","Emprendedor","Profesional"],webPlans.map(function(p){return {label:"Cotizar "+p.name+" (PDF)",action:"pdf-"+p.route};}));
     }
+    if(/\b(aslabel ?360|as label ?360|aslabelpro|software de etiquetas|programa de etiquetas)\b/.test(s)&&priceAsk){
+      key="proyectos";stage="proyecto";
+      return out("El precio y las condiciones de ASLabel360 PRO AI se confirman con nuestro equipo comercial. Puedes solicitar información de licencia y una demostración sin compromiso.",["Solicitar propuesta","Ver proyectos"],[{label:"Consultar licencia y precio",action:"contact"}]);
+    }
     // Read public project cards and respond with their verified descriptions and actual links.
     var selectedNamed=projects.find(function(p){var title=norm(p.titulo||p.title);return title.length>3&&(s.includes(title)||title.includes(s)&&s.length>5);});
     var asAliases=[{re:/\b(aslabel ?360|as label ?360|aslabelpro|label ?360|software de etiquetas|programa de etiquetas|etiquetado profesional)\b/,name:"aslabel360"},{re:/\b(mi mundo tea|mimundotea)\b/,name:"mi mundo tea"},{re:/\b(rapid ?flex)\b/,name:"rapidflex"},{re:/\b(as clear ?diag|cleardiag|diagnostico obd2)\b/,name:"as cleardiag"},{re:/\b(tv ale|tvale)\b/,name:"tv ale"},{re:/\b(sias cloud|siascloud)\b/,name:"sias cloud"},{re:/\b(e fleet mantenimiento|efleet mantenimiento)\b/,name:"e fleet mantenimiento"},{re:/\b(e fleet|efleet)\b/,name:"e fleet management"}];

@@ -1,0 +1,53 @@
+/* Comercial AS · Portada con capturas de demostración */
+#asPromoSplash .asps-shell{width:min(100%,1120px);padding:clamp(16px,3vw,32px)}
+#asPromoSplash .asps-grid{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(16px,3vw,32px)}
+#asPromoSplash h1{font-size:clamp(28px,3.6vw,49px);line-height:1.08}
+#asPromoSplash .asps-products{display:grid;gap:9px;margin:14px 0 18px}
+#asPromoSplash .asps-products strong{display:block;font-size:15px;color:var(--text)}
+#asPromoSplash .asps-products small{color:var(--muted);font-size:12px;line-height:1.4}
+#asPromoSplash .asps-media{min-width:0;display:grid;gap:8px}
+.as-product-screen{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b1d31;border-radius:16px;border:1px solid #52758d}
+.asps-image-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asps-image-row img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #52758d}
+#asPromoSplash .asps-foot{margin-top:12px}
+#asPromoSplash .asps-progress span{animation-duration:12s}
+.as-media-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.as-media-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hero-stage{min-height:520px!important;padding-top:35px!important;padding-bottom:64px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important;gap:clamp(18px,3vw,42px)!important;max-width:1240px!important}
+.hero-brand-visual.as-commercial-visual{display:grid;grid-template-columns:1fr;align-content:center;gap:0;min-width:0;min-height:0;padding:10px 0}
+.hero-brand-visual.as-commercial-visual .as-hero-media{grid-row:1;grid-column:1;min-width:0;width:100%;display:none}
+.hero-brand-visual.as-commercial-visual .as-hero-media.active{display:block}
+.as-hero-media .as-product-screen{box-shadow:0 18px 40px #07172b35}
+.as-hero-media .as-media-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:10px}
+.hero-slide:not(.active){visibility:hidden}
+.hero-slide.active{visibility:visible}
+.hero-slide[data-commercial] h1{font-family:Inter,system-ui,sans-serif;overflow-wrap:anywhere;font-size:clamp(32px,4vw,58px)}
+.hero-slide[data-commercial] .hero-micro{gap:10px 18px}
+.hero-controls .as-media-toggle{height:38px;flex:none}
+.aslabel360-promo .asl-preview-real{display:block;width:100%;height:auto;border:1px solid #52758d;border-radius:16px}
+@media(max-width:860px){
+ .hero-stage{grid-template-columns:1fr!important;min-height:0!important;padding-block:26px 24px!important;gap:16px!important}
+ .hero-stage .hero-slides{min-height:0!important;display:grid}
+ .hero-stage .hero-slide:not(.active){display:none!important}
+ .hero-stage .hero-slide{position:relative;grid-row:1;grid-column:1;align-items:flex-start}
+ .hero-stage .hero-slide .hero-copy{padding:3px 0}
+ .hero-stage .hero-brand-visual.as-commercial-visual{min-height:0!important;order:2;margin:0}
+ .hero-stage .hero-controls{position:relative!important;left:auto!important;bottom:auto!important;margin-top:0!important;order:3;flex-wrap:wrap}
+ .hero-stage .hero-slide[data-commercial] h1{font-size:clamp(30px,7vw,46px)}
+ .hero{min-height:0!important}
+}
+@media(max-width:650px){
+ #asPromoSplash{padding:10px;place-items:start center}
+ #asPromoSplash .asps-grid{grid-template-columns:1fr;gap:12px}
+ #asPromoSplash .asps-media{grid-row:1}
+ #asPromoSplash .asps-image-row{display:grid;grid-template-columns:1fr 1fr}
+ #asPromoSplash .asps-image-row img{max-height:86px;object-fit:contain;background:#102e45}
+ #asPromoSplash .asps-products{margin:9px 0;gap:4px}
+ #asPromoSplash h1{font-size:26px;margin:7px 0}
+ #asPromoSplash .asps-actions a{flex:1 1 auto}
+ #asPromoSplash .asps-product-screen{max-height:180px}
+}
+@media(prefers-reduced-motion:reduce){.hero-slide{transition:none!important}.asps-shell{animation:none!important}}
+
+.hero-controls .hero-arrow{color:var(--text)!important;font-size:26px;line-height:1;display:grid;place-items:center}
+.hero-controls .hero-dot:not(.active){background:var(--muted)!important;opacity:.45}
