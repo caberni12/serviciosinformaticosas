@@ -1637,6 +1637,7 @@
   async function openExternalPdf(id,format,options){return window.SiasDtePdf.open(id,format,options);}
   function issueAndOpenPdf(payload,format,options){return window.SiasDtePdf.emit(payload,format,options);}
   window.SiasDtePdf.init({erpCall,state,toast,errorText,setBusy});
+  window.SiasDocumentWhatsApp.init({erpCall,state,toast,errorText});
 
   window.addEventListener("hashchange",()=>{const r=location.hash.replace('#','');if(state.me?.user&&r!==state.route)navigate(r||"inicio")});
   window.SiasOperations.init({erpCall,call,can,state,navigate,render,openModal,closeModal,money,fmtQty,fmtDate,toast,errorText,setBusy,icon,fileToBase64,prepareCompanyLogo,inventoryMovementChart,stockAdjustModal,supplierModal,billingConfigModal,billingCredentialsModal,billingTestModal,openExternalPdf,issueAndOpenPdf,draftKey,saveDraft,loadDraft,clearDraft,attachModalDraft,serializeFormDraft,restoreFormDraft,initContentFormDraft,clearContentFormDraft});

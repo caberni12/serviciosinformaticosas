@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let dialog, frame, label, status, printButton, downloadLink, current = null;
-  let previousFocus = null, loaded = false;
+  let previousFocus = null, loaded = false, shareButton;
 
   function create() {
     if (dialog) return;
@@ -28,13 +28,14 @@
     dialog = document.createElement('dialog');
     dialog.className = 'sias-document-viewer';
     dialog.setAttribute('aria-label', 'Vista previa de documentos SiasCloud');
-    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
+    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><button type="button" class="sias-dv-btn whatsapp" data-dv-share hidden>WhatsApp</button><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
     document.body.appendChild(dialog);
     frame = dialog.querySelector('iframe');
     label = dialog.querySelector('.sias-dv-title');
     status = dialog.querySelector('.sias-dv-status');
     printButton = dialog.querySelector('[data-dv-print]');
     downloadLink = dialog.querySelector('[data-dv-download]');
+    shareButton=dialog.querySelector('[data-dv-share]');shareButton.onclick=()=>current?.share?.();
     dialog.querySelector('[data-dv-close]').addEventListener('click', () => dialog.close());
     printButton.addEventListener('click', () => print());
     frame.addEventListener('load', () => {
@@ -64,13 +65,14 @@
     if (!entry || (!entry.url && !entry.html)) throw new Error('No se recibió ningún documento para visualizar.');
     create();
     // No se acepta código HTML como nombre ni se inserta el título como HTML.
-    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null};
+    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null};
     if (!dialog.open) previousFocus = document.activeElement;
     current = data;
     loaded = false;
     printButton.disabled = true;
     label.textContent = data.title;
     status.textContent = 'Cargando vista previa…';
+    shareButton.hidden=!data.share;
     downloadLink.hidden = !(data.kind === 'pdf' && data.url);
     if (!downloadLink.hidden) {
       downloadLink.href = data.url;

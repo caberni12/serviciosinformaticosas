@@ -17,17 +17,17 @@
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function view(options={}){
   const host=document.createElement('section');host.className='sias-print-job';
-  host.innerHTML='<div data-print-info hidden><div class="sias-print-heading"><strong></strong><button type="button" class="icon-btn" data-pdf-close aria-label="Cerrar aviso de impresión">×</button></div><p data-pdf-status role="status"></p><div class="sias-print-actions"><button type="button" class="btn secondary small" data-pdf-print hidden>Reimprimir</button><button type="button" class="btn secondary small" data-pdf-retry hidden>Consultar documento</button><button type="button" class="btn secondary small" data-pdf-refresh hidden>Actualizar PDF</button><a class="btn secondary small" data-pdf-download hidden download="Documento.pdf">PDF</a></div></div><iframe data-sias-print-frame tabindex="-1" aria-hidden="true"></iframe>';
+  host.innerHTML='<div data-print-info hidden><div class="sias-print-heading"><strong></strong><button type="button" class="icon-btn" data-pdf-close aria-label="Cerrar aviso de impresión">×</button></div><p data-pdf-status role="status"></p><div class="sias-print-actions"><button type="button" class="btn secondary small" data-pdf-print hidden>Reimprimir</button><button type="button" class="btn secondary small" data-pdf-retry hidden>Consultar documento</button><button type="button" class="btn secondary small" data-pdf-refresh hidden>Actualizar PDF</button><button type="button" class="btn small sias-wa-history" data-pdf-share hidden>WhatsApp</button><a class="btn secondary small" data-pdf-download hidden download="Documento.pdf">PDF</a></div></div><iframe data-sias-print-frame tabindex="-1" aria-hidden="true"></iframe>';
   host.querySelector('strong').textContent=options.title||'Documento';
   const frame=host.querySelector('iframe');frame.title=options.title||'Documento para imprimir';
-  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,token:A.state.token,autoPrint:options.autoPrint!==false,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
+  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,token:A.state.token,shareContext:window.SiasDocumentWhatsApp?.context(),autoPrint:options.autoPrint!==false,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
   host.querySelector('[data-pdf-close]').onclick=()=>host.querySelector('[data-print-info]').hidden=true;
   host.querySelector('[data-pdf-print]').onclick=()=>{
    if(v.viewerEntry&&window.SiasDocumentViewer){
     window.SiasDocumentViewer.open(v.viewerEntry);return;
    }
    if(v.pdfUrl&&window.SiasDocumentViewer){
-    window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName});return;
+    window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share});return;
    }
    requestPrint(v,frame.contentWindow,true);
   };
@@ -42,7 +42,7 @@
  function openPdfNative(v){
   if(!v.pdfUrl) return false;
   if(window.SiasDocumentViewer){
-   return window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName});
+   return window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share});
   }
   const link=v.host.querySelector('[data-pdf-download]');
   if(link){link.hidden=false;link.textContent='Guardar PDF';}
@@ -82,7 +82,7 @@
   };
   const loadViewer=()=>{
    if(!window.SiasDocumentViewer){loadInternal();return;}
-   v.viewerEntry={html:previewHtml,kind:'html',title:caption};
+   v.viewerEntry={html:previewHtml,kind:'html',title:caption,share:v.share};
    window.SiasDocumentViewer.open(v.viewerEntry);
    v.ready=true;message(v,caption+' · vista previa dentro de SiasCloud');
   };
@@ -91,7 +91,7 @@
   v.host.querySelector('[data-pdf-retry]').hidden=true;
   if(window.SiasDesktop?.isDesktop){
    const fileName=(caption||'Documento').replace(/[\/:*?"<>|]+/g,'_')+'.html';
-   window.SiasDesktop.openHtml(previewHtml,fileName,{title:caption}).then(opened=>{
+   window.SiasDesktop.openHtml(previewHtml,fileName,{title:caption,share:v.share}).then(opened=>{
     if(opened){v.ready=true;v.viewerEntry=window.SiasDocumentViewer?.current||null;message(v,caption+' · vista previa dentro de SiasCloud');}
     else loadViewer();
    }).catch(error=>{
@@ -113,21 +113,21 @@
   // no frenamos la caja; el usuario puede actualizar el mismo folio sin volver a emitir.
   for(let attempt=0;attempt<3;attempt++){
    if(v.discarded)return false;
-   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{})});assertContext(v);if(r.html)return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');Object.assign(dte,r.document||{});
+   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{})});assertContext(v);if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});
     const base64=String(r.pdf_base64||'').replace(/^data:application\/pdf;base64,/i,'').replace(/\s/g,'');if(base64.length>41943040)throw new Error('El PDF supera el tamaño admitido.');const raw=atob(base64);if(!raw.startsWith('%PDF-'))throw new Error('El proveedor devolvió un PDF inválido.');
     const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));activeUrls.add(url);
     const frame=v.frame,link=v.host.querySelector('[data-pdf-download]'),fileName='DTE_'+(dte.folio||'emitido')+'.pdf';v.ready=false;
     v.pdfBytes=bytes;v.pdfName=fileName;v.nativePdf=false;
     let nativeOpened=false;
     if(window.SiasDesktop?.isDesktop){
-     try{nativeOpened=await window.SiasDesktop.openPdf(bytes,fileName,{title:pdfCaption(dte)});v.nativePdf=!!nativeOpened;}
+     try{nativeOpened=await window.SiasDesktop.openPdf(bytes,fileName,{title:pdfCaption(dte),share:v.share});v.nativePdf=!!nativeOpened;}
      catch(error){console.warn('[SiasCloud Desktop] No se pudo usar archivo local, abriendo PDF dentro del ERP:',error);}
     }
     let viewerOpened=!!nativeOpened;
     if(!viewerOpened&&window.SiasDocumentViewer){
-     viewerOpened=window.SiasDocumentViewer.open({url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName});
+     viewerOpened=window.SiasDocumentViewer.open({url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName,share:v.share});
     }
-    v.viewerEntry=viewerOpened?(window.SiasDocumentViewer?.current||{url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName}):null;
+    v.viewerEntry=viewerOpened?(window.SiasDocumentViewer?.current||{url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName,share:v.share}):null;
     frame.onload=()=>{if(v.discarded)return;v.ready=true;if(!viewerOpened)requestPrint(v,frame.contentWindow);};
     frame.removeAttribute('srcdoc');
     if(viewerOpened){frame.removeAttribute('src');v.ready=true;}else{frame.src=url;}
@@ -153,6 +153,11 @@
    try{const sync=await A.erpCall('billing.reconcile',{id:dte.id});Object.assign(dte,sync.document||{});}
    catch(error){message(v,'No se pudo sincronizar todavía: '+A.errorText(error),true);}
    if(dte.status!=='EMITIDO'){message(v,'La emisión sigue pendiente de confirmación. SiasCloud conservará el mismo intento y no generará otro folio.',true);return false;}
+  }
+  assertContext(v);
+  if(dte.status==='EMITIDO' && dte.provider!=='SII_PROPIO' && !dte.provider_response?.sii_dte_id){
+   v.share=()=>window.SiasDocumentWhatsApp.open(dte.id,v.shareContext);
+   v.host.querySelector('[data-pdf-share]').hidden=false;
   }
   const selected=(format||await preferred(dte)).toUpperCase();
   if(dte.provider==='SII_PROPIO'||dte.provider_response?.sii_dte_id){const r=await A.erpCall('billing.pdf',{id:dte.id,format:selected});return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · '+selected);}
