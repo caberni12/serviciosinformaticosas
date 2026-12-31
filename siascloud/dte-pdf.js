@@ -183,7 +183,7 @@
  function pdfLibrary(){
    if(window.PDFLib)return Promise.resolve(window.PDFLib);
    if(!pdfLibJob)pdfLibJob=new Promise((resolve,reject)=>{
-     const script=document.createElement('script');script.src='vendor/pdf-lib-1.17.1.min.js?v=B28-33';script.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(new Error('No se cargó el motor de impresión'));script.onerror=()=>reject(new Error('No se cargó el motor de impresión'));document.head.appendChild(script);
+     const script=document.createElement('script');script.src=new URL('sias-pdf-lib-1.17.1.min.js?v=B28-37',location.href).href;script.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(new Error('No se cargó la librería local de unión PDF'));script.onerror=()=>reject(new Error('No se cargó la librería local de unión PDF'));document.head.appendChild(script);
    }).catch(e=>{pdfLibJob=null;throw e;});
    return pdfLibJob;
  }
@@ -203,9 +203,9 @@
  // las copias se ven consecutivas y se imprimen como páginas A4 de un trabajo.
  let renderPdfJob;
  async function consecutivePages(bytes,originalPages){
-   const base=new URL('vendor/pdfjs-4.10.38/',location.href);
-   if(!renderPdfJob)renderPdfJob=import(new URL('pdf.min.js',base).href).then(lib=>{
-     lib.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.js',base).href;return lib;
+   const base=new URL('.',location.href);
+   if(!renderPdfJob)renderPdfJob=import(new URL('sias-pdfjs-4.10.38.min.js?v=B28-37',base).href).then(lib=>{
+     lib.GlobalWorkerOptions.workerSrc=new URL('sias-pdfjs-worker-4.10.38.min.js?v=B28-37',base).href;return lib;
    }).catch(e=>{renderPdfJob=null;throw e;});
    const lib=await renderPdfJob;
    const task=lib.getDocument({data:bytes.slice(),isEvalSupported:false,useSystemFonts:true,enableXfa:false});
