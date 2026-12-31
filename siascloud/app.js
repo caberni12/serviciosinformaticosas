@@ -120,7 +120,7 @@
     }
     applyInstalledRelease();
   }
-  let connectionState='checking',probeActive=false;
+  let connectionState='checking',probeActive=false,bootReady=false,lastConnectionCheck=0;
   function updateDesktopTitle(){
     const pill=document.querySelector('.status-pill');
     if(pill){pill.classList.toggle('is-offline',connectionState==='offline');pill.classList.toggle('is-checking',connectionState==='checking');pill.innerHTML=`<i class="status-dot"></i> ${connectionState==='online'?'Conectado':connectionState==='offline'?'Sin conexión':'Comprobando'}`;}
@@ -137,25 +137,24 @@
     const title=pieces.join('  |  ');if(document.title!==title)document.title=title;
   }
   async function probeConnection(){
-    if(probeActive)return;
+    if(!bootReady||probeActive||document.hidden||Date.now()-lastConnectionCheck<15000)return;
     if(navigator.onLine===false){connectionState='offline';updateDesktopTitle();return;}
     probeActive=true;
     const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),7000);
     try{
       const response=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'system',action:'status',payload:{}}),cache:'no-store',signal:ctrl.signal});
       const result=await response.json();connectionState=response.ok&&result?.ok===true?'online':'offline';
-    }catch{connectionState='offline';}finally{clearTimeout(timeout);probeActive=false;updateDesktopTitle();}
+    }catch{connectionState='offline';}finally{clearTimeout(timeout);probeActive=false;lastConnectionCheck=Date.now();updateDesktopTitle();}
   }
   applyInstalledRelease();
   loadInstalledRelease();
-  setInterval(updateDesktopTitle,1000);
-  setInterval(probeConnection,20000);
-  window.addEventListener('online',probeConnection);
+  setInterval(()=>{if(window.SiasDesktop?.isDesktop&&!document.hidden)updateDesktopTitle();},1000);
+  setInterval(probeConnection,60000);
+  window.addEventListener('online',()=>{lastConnectionCheck=0;probeConnection();});
   window.addEventListener('offline',()=>{connectionState='offline';updateDesktopTitle();});
   window.addEventListener('pageshow',()=>{updateDesktopTitle();probeConnection();});
   window.addEventListener('resize',updateDesktopTitle);
-  probeConnection();
-
+  
   const viewStamp=()=>({revision:state.viewRevision,route:state.route,company:state.me?.companyId,token:state.token});
   const sameView=s=>s.revision===state.viewRevision&&s.route===state.route&&s.company===state.me?.companyId&&s.token===state.token;
 
@@ -362,9 +361,12 @@
     }
     return apiFetch(erpEndpoint(),action,payload);
   }
-  let environmentRequestId=0, environmentTimer=null;
-  async function refreshEnvironment(){
-    const reqId=++environmentRequestId,companyId=state.me?.companyId;
+  let environmentRequestId=0, environmentTimer=null,lastEnvironmentAt=0,lastEnvironmentScope='';
+  async function refreshEnvironment(force=true){
+    const companyId=state.me?.companyId,scope=[state.token,companyId,state.me?.branchId].join('|');
+    if(force===false&&scope===lastEnvironmentScope&&Date.now()-lastEnvironmentAt<30000)return;
+    lastEnvironmentAt=Date.now();lastEnvironmentScope=scope;
+    const reqId=++environmentRequestId;
     if(!companyId||!state.token){window.SiasEnvironment?.unavailable('Inicia sesión para comprobar el proveedor');return;}
     window.SiasEnvironment?.pending();
     const current=()=>reqId===environmentRequestId&&state.me?.companyId===companyId&&Boolean(state.token);
@@ -384,18 +386,35 @@
   function showLogin(msg=""){document.body.classList.remove("menu-open");$("#sidebar").classList.remove("open");if(location.hash)history.replaceState(null,"",location.href.split("#")[0]);clearInterval(environmentTimer);environmentTimer=null;environmentRequestId++;window.SiasEnvironment?.unavailable('Inicia sesión para comprobar el proveedor');window.SiasManual?.close();window.SiasManual?.setContext({route:"",allowedRoutes:[]});state.branchScope=null;updateDesktopTitle(); const notice=sessionStorage.getItem("sias_cleanup_notice")||"";sessionStorage.removeItem("sias_cleanup_notice");msg=msg||notice;state.viewRevision++;if(modal?.open)closeModal(true);$("#app").classList.add("hidden"); $("#boot").classList.remove("hidden"); hideAuthForms(); $("#loginForm").classList.remove("hidden"); clearLoginFeedback(); bootMessage(msg,"info"); bindPasswordToggles($("#loginForm")); hideErpSplash(); }
   function showSetup(){ hideAuthForms(); $("#setupForm").classList.remove("hidden"); bootMessage(""); bindPasswordToggles($("#setupForm")); hideErpSplash(); }
 
-  async function boot(){
-    await window.SiasConnections.load();
-    if(!serverUrl()){ showServer(); return; }
+  async function readPublicStatus(url){
+    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),20000);
     try{
-      const s=await call("status");
+      const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope:"system",action:"status",payload:{}}),cache:"no-store",signal:ctrl.signal});
+      const result=await response.json();
+      if(!response.ok||result?.ok!==true)throw new Error(errorText(result?.message??result?.error??result,"No fue posible comprobar el servidor"));
+      return {value:result};
+    }catch(error){return {error:ctrl.signal.aborted?new Error("El servidor está tardando en responder. Comprueba tu conexión y recarga."):error};}
+    finally{clearTimeout(timeout);}
+  }
+  async function boot(){
+    // Ambas comprobaciones públicas son independientes. El resultado preliminar
+    // solo se usa si la configuración oficial confirma exactamente esa URL.
+    const initial=serverUrl()?endpoint():null;
+    const status=initial?readPublicStatus(initial):null;
+    await window.SiasConnections.load();
+    if(!serverUrl()){bootReady=true;showServer();return;}
+    try{
+      const resolved=endpoint();
+      const checked=await (initial===resolved&&status?status:readPublicStatus(resolved));
+      if(checked.error)throw checked.error;
+      const s=checked.value;connectionState='online';lastConnectionCheck=Date.now();
       if(typeof cfg.checkBackendVersion!=='function')throw new Error('Actualiza config.js y recarga el sitio con Ctrl+F5.');
       cfg.checkBackendVersion(s.function_version);
       if(s.billing_mode!=='FACTURACION_CL_ONLY'){const error=new Error('Actualiza primero el backend B28.16 desde MENU_SIASCLOUD.bat, opción 8. Esta versión no usa el motor tributario propio.');error.code='BACKEND_VERSION_INCOMPATIBLE';throw error;}
       if(!s.installed){ showSetup(); return; }
       if(state.token){ try{ const me=await call("me"); state.me=me; startApp(true); return; }catch{} }
       showLogin();
-    }catch(e){ const m=errorText(e,"Error de conexión"); if(cfg.fixedConnection){ hideAuthForms(); bootMessage(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar con el servidor configurado: ${m}`); hideErpSplash(); } else { showServer(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar: ${m}`); } }
+    }catch(e){ connectionState="offline";const m=errorText(e,"Error de conexión"); if(cfg.fixedConnection){ hideAuthForms(); bootMessage(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar con el servidor configurado: ${m}`); hideErpSplash(); } else { showServer(e.code==='BACKEND_VERSION_INCOMPATIBLE'?m:`No fue posible conectar: ${m}`); } }finally{bootReady=true;updateDesktopTitle();}
   }
 
   $("#serverForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.submitter; setBusy(btn,true,"Comprobando…"); try{ const v=formData(e.currentTarget).get("functions_url").trim().replace(/\/$/,""); if(!/^https:\/\/.+\/functions\/v1$/i.test(v)) throw new Error("Usa la URL de Servicios Cloud SiasCloud indicada por Administración"); localStorage.setItem("sias_functions_url",v); const s=await call("status"); s.installed?showLogin("Servidor conectado correctamente."):showSetup(); }catch(err){bootMessage(errorText(err,"No se pudo completar la operación"))}finally{setBusy(btn,false)} });
@@ -563,7 +582,7 @@
     render(openingModule);
   }
   async function render(showModuleSplash=false){
-    const item=allRoutes.find(x=>x[0]===state.route),endModuleSplash=showModuleSplash?window.SiasSplash.beginModule(`Abriendo ${item?.[2]||'módulo'}…`,{minimum:220}):()=>{};
+    const item=allRoutes.find(x=>x[0]===state.route),endModuleSplash=showModuleSplash&&!["inicio","mas"].includes(state.route)?window.SiasSplash.beginModule(`Abriendo ${item?.[2]||"módulo"}…`,{minimum:0}):()=>{};
     state.viewRevision++;const stamp=viewStamp(),c=$("#content");
     if(!state.route){c.innerHTML='<div class="card"><h3>Sin módulos asignados</h3><p class="muted">Solicita al administrador los permisos para tu trabajo.</p></div>';endModuleSplash();return;}
     c.innerHTML=`<div class="center"><span class="spinner"></span><p>Cargando…</p></div>`;
@@ -613,8 +632,8 @@
     });
   });
   document.addEventListener("click",e=>{const wrap=$(".notification-menu-wrap");if(wrap&&!wrap.contains(e.target)){ $("#notificationDropdown")?.classList.add("hidden");$("#notificationBell")?.setAttribute("aria-expanded","false"); }});
-  window.addEventListener("focus",()=>{if(state.token&&state.me){refreshNotificationBell();refreshEnvironment();}});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&state.token&&state.me)refreshNotificationBell();});
+  window.addEventListener("focus",()=>{if(state.token&&state.me){refreshNotificationBell();refreshEnvironment(false);}});
+
   $('#branchSwitcher')?.addEventListener('change',async e=>{
     const select=e.currentTarget,old=state.branchScope==='ALL'?'ALL':state.me?.branchId;
     state.viewRevision++;closeModal(true);select.disabled=true;
@@ -1381,10 +1400,12 @@
   }
   function secretModal(){openModal("Guardar / reemplazar secreto",`<div class="form-grid"><label>Ámbito<input name="scope" value="SYSTEM" required></label><label>Nombre<input name="key" required placeholder="MI_SECRET_KEY"></label><label class="full">Valor secreto<input name="value" type="password" required autocomplete="off"></label><label class="full">Pista opcional<input name="hint" maxlength="120" placeholder="Ej: clave producción terminada en ****"></label><label class="toggle-card secret-global-toggle full"><input name="global" type="checkbox" value="on"><span><strong>Secreto global</strong><small>Disponible para todas las empresas. Solo SUPERADMIN puede activarlo.</small></span></label></div><div class="section-note mt">El valor no podrá visualizarse después. Para cambiarlo debes reemplazarlo.</div>`,async fd=>call("secrets.save",{...Object.fromEntries(fd),global:fd.get("global")==="on"}));}
 
-  function money(v){return new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(v||0))}
+  const moneyFormat=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
+  function money(v){return moneyFormat.format(Number(v||0))}
   const docLabels={RECEIPT:"Ingreso de mercadería",ISSUE:"Salida",TRANSFER:"Traslado",DELIVERY:"Guía de despacho",QUOTE:"Cotización",ORDER:"Pedido",REQUEST:"Solicitud",SALE:"Venta",WHOLESALE:"Venta mayorista",PURCHASE:"Compra"};
   const statusLabels={DRAFT:"Borrador",POSTED:"Publicado",VOID:"Anulado",PENDING:"Pendiente",PAID:"Pagado",PARTIAL:"Parcial",EMITIDO:"Emitido",INICIADO:"En proceso",INDETERMINADO:"Revisar",ERROR:"Error"};
-  const fmtQty=v=>new Intl.NumberFormat("es-CL",{maximumFractionDigits:4}).format(Number(v||0));
+  const quantityFormat=new Intl.NumberFormat("es-CL",{maximumFractionDigits:4});
+  const fmtQty=v=>quantityFormat.format(Number(v||0));
   const badge=(value)=>{const v=String(value||"").toUpperCase(),cl=["POSTED","PAID","EMITIDO","ACTIVO"].includes(v)?"ok":["DRAFT","PENDING","PARTIAL","INICIADO","INDETERMINADO"].includes(v)?"warn":"off";return `<span class="badge ${cl}">${esc(statusLabels[v]||estadoVisible(value)||"—")}</span>`};
   const emptyRow=(cols,msg="Sin registros")=>`<tr><td colspan="${cols}" class="empty">${esc(msg)}</td></tr>`;
   const inputValue=(fd,name)=>String(fd.get(name)||"").trim();
