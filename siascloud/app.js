@@ -351,7 +351,7 @@
       throw error;
     }finally{clearTimeout(timeout);}
   }
-  const ALL_BRANCH_READ_ACTIONS=new Set(['dashboard','documents.list','documents.get','documents.flow','reports.summary','inventory.list','inventory.history','warehouses.list','movements.catalog','movements.history']);
+  const ALL_BRANCH_READ_ACTIONS=new Set(['dashboard','documents.list','documents.get','documents.flow','reports.summary','billing.facturacioncl.verify','inventory.list','inventory.history','warehouses.list','movements.catalog','movements.history']);
   const ALL_BRANCH_ROUTES=new Set(['dashboard','documents','sales','quotes','orders','purchases','requests','inventory','warehouses','movements','reports']);
   async function call(action,payload={},sii=false){ return apiFetch(endpoint(sii),action,payload,sii?"sii":"system"); }
   async function erpCall(action,payload={}){
