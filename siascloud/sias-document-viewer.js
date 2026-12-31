@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let dialog, frame, label, status, printButton, downloadLink, current = null;
-  let previousFocus = null, loaded = false, shareButton;
+  let previousFocus = null, loaded = false, shareButton, cedibleButton;
 
   function create() {
     if (dialog) return;
@@ -18,6 +18,8 @@
       .sias-dv-btn{border:1px solid #c5d5e9;border-radius:9px;padding:9px 14px;background:#fff;color:#183957;font:600 13px system-ui,Segoe UI,Arial,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
       .sias-dv-btn:focus-visible{outline:3px solid #8db7ff;outline-offset:2px}
       .sias-dv-btn[disabled]{opacity:.5;cursor:wait}
+      .sias-dv-btn.cedible{background:#eef2ff;border-color:#b8c4f0;color:#3549a6}
+      .sias-dv-btn[hidden]{display:none!important}
       .sias-dv-btn.primary{background:#1466d8;border-color:#1466d8;color:white}
       .sias-dv-btn.close{font-size:19px;line-height:1;padding:7px 12px}
       .sias-dv-status{flex-shrink:0;padding:5px 15px;min-height:24px;background:#ecf2fa;color:#38516e;font-size:12px}
@@ -28,13 +30,15 @@
     dialog = document.createElement('dialog');
     dialog.className = 'sias-document-viewer';
     dialog.setAttribute('aria-label', 'Vista previa de documentos SiasCloud');
-    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><button type="button" class="sias-dv-btn whatsapp" data-dv-share hidden>WhatsApp</button><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
+    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><button type="button" class="sias-dv-btn cedible" data-dv-cedible hidden>Copia cedible</button><button type="button" class="sias-dv-btn whatsapp" data-dv-share hidden>WhatsApp</button><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
     document.body.appendChild(dialog);
     frame = dialog.querySelector('iframe');
     label = dialog.querySelector('.sias-dv-title');
     status = dialog.querySelector('.sias-dv-status');
     printButton = dialog.querySelector('[data-dv-print]');
     downloadLink = dialog.querySelector('[data-dv-download]');
+    cedibleButton=dialog.querySelector('[data-dv-cedible]');
+    cedibleButton.onclick=async()=>{const entry=current;if(!entry?.cedible||cedibleButton.disabled)return;cedibleButton.disabled=true;status.textContent='Solicitando copia cedible del mismo folio…';try{await entry.cedible();}catch(e){if(current===entry)status.textContent=e.message||'No se pudo obtener la copia cedible.';}finally{cedibleButton.disabled=false;}};
     shareButton=dialog.querySelector('[data-dv-share]');shareButton.onclick=()=>current?.share?.();
     dialog.querySelector('[data-dv-close]').addEventListener('click', () => dialog.close());
     printButton.addEventListener('click', () => print());
@@ -66,14 +70,14 @@
     if (!entry || (!entry.url && !entry.html)) throw new Error('No se recibió ningún documento para visualizar.');
     create();
     // No se acepta código HTML como nombre ni se inserta el título como HTML.
-    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null};
+    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null,cedible:typeof entry.cedible==='function'?entry.cedible:null};
     if (!dialog.open) previousFocus = document.activeElement;
     current = data;
     loaded = false;
     printButton.disabled = true;
     label.textContent = data.title;
     status.textContent = 'Cargando vista previa…';
-    shareButton.hidden=!data.share;
+    shareButton.hidden=!data.share;cedibleButton.hidden=!data.cedible;cedibleButton.disabled=false;
     downloadLink.hidden = !(data.kind === 'pdf' && data.url);
     if (!downloadLink.hidden) {
       downloadLink.href = data.url;

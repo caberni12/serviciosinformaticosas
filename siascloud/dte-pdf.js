@@ -27,7 +27,7 @@
     window.SiasDocumentViewer.open(v.viewerEntry);return;
    }
    if(v.pdfUrl&&window.SiasDocumentViewer){
-    window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share});return;
+    window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share,cedible:v.cedibleAction});return;
    }
    requestPrint(v,frame.contentWindow,true);
   };
@@ -42,7 +42,7 @@
  function openPdfNative(v){
   if(!v.pdfUrl) return false;
   if(window.SiasDocumentViewer){
-   return window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share});
+   return window.SiasDocumentViewer.open({url:v.pdfUrl,kind:'pdf',title:v.pdfName,downloadName:v.pdfName,share:v.share,cedible:v.cedibleAction});
   }
   const link=v.host.querySelector('[data-pdf-download]');
   if(link){link.hidden=false;link.textContent='Guardar PDF';}
@@ -82,7 +82,7 @@
   };
   const loadViewer=()=>{
    if(!window.SiasDocumentViewer){loadInternal();return;}
-   v.viewerEntry={html:previewHtml,kind:'html',title:caption,share:v.share};
+   v.viewerEntry={html:previewHtml,kind:'html',title:caption,share:v.share,cedible:v.cedibleAction};
    window.SiasDocumentViewer.open(v.viewerEntry);
    v.ready=true;message(v,caption+' · vista previa dentro de SiasCloud');
   };
@@ -91,7 +91,7 @@
   v.host.querySelector('[data-pdf-retry]').hidden=true;
   if(window.SiasDesktop?.isDesktop){
    const fileName=(caption||'Documento').replace(/[\/:*?"<>|]+/g,'_')+'.html';
-   window.SiasDesktop.openHtml(previewHtml,fileName,{title:caption,share:v.share}).then(opened=>{
+   window.SiasDesktop.openHtml(previewHtml,fileName,{title:caption,share:v.share,cedible:v.cedibleAction}).then(opened=>{
     if(opened){v.ready=true;v.viewerEntry=window.SiasDocumentViewer?.current||null;message(v,caption+' · vista previa dentro de SiasCloud');}
     else loadViewer();
    }).catch(error=>{
@@ -103,7 +103,8 @@
   loadViewer();return true;
  }
  async function preferred(dte={}){try{const r=await A.erpCall('printing.config.get'),f=r.formats||{},type=String(dte.document_type||'');return f.tributary?.[type]||(A.state.route==='pos'?(f.defaults?.pos||'80MM'):(f.defaults?.tributary||'A4'));}catch{try{const r=await A.erpCall('billing.config.get'),c=r.config||{};return A.state.route==='pos'?(c.pos_dte_print_format||'80MM'):(c.dte_print_format||'A4');}catch{return 'A4';}}}
- function pdfCaption(dte){return `DTE A4 oficial · folio ${dte.folio||'confirmado'} · Teléfono de emisión: ${dte.recipient_phone||'Sin registro'}`;}
+ const cedibleEligible=d=>d?.status==='EMITIDO'&&[33,34,52].includes(Number(d.document_type))&&d.provider!=='SII_PROPIO'&&Number(d.folio)>0;
+ function pdfCaption(dte,copy=false){return copy?`Copia ${Number(dte.document_type)===52?'cedible con su factura':'cedible'} · DTE ${dte.document_type} · folio ${dte.folio} · ${dte.environment||''}`:`DTE A4 oficial · folio ${dte.folio||'confirmado'} · Teléfono de emisión: ${dte.recipient_phone||'Sin registro'}`;}
  async function refreshA4(dte,v,button){
   if(button.disabled)return;button.disabled=true;message(v,'Actualizando el PDF oficial del mismo folio…');
   try{await showA4(dte,v,true);}catch(error){message(v,A.errorText(error));}finally{button.disabled=false;}
@@ -113,27 +114,27 @@
   // no frenamos la caja; el usuario puede actualizar el mismo folio sin volver a emitir.
   for(let attempt=0;attempt<3;attempt++){
    if(v.discarded)return false;
-   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{})});assertContext(v);if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});
+   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{}),...(v.cedibleCopy?{cedible:true}:{})});assertContext(v);if(v.cedibleCopy&&(r.copy!=='CEDIBLE'||r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||![33,34,52].includes(Number(r.document?.document_type))||!Number(r.document?.folio)))throw new Error('No se confirmó la copia cedible. Actualiza el TS B28.32 y revisa Facturacion.cl.');if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});v.cedibleAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openCedible(dte.id):null;
     const base64=String(r.pdf_base64||'').replace(/^data:application\/pdf;base64,/i,'').replace(/\s/g,'');if(base64.length>41943040)throw new Error('El PDF supera el tamaño admitido.');const raw=atob(base64);if(!raw.startsWith('%PDF-'))throw new Error('El proveedor devolvió un PDF inválido.');
     const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));activeUrls.add(url);
-    const frame=v.frame,link=v.host.querySelector('[data-pdf-download]'),fileName='DTE_'+(dte.folio||'emitido')+'.pdf';v.ready=false;
+    const frame=v.frame,link=v.host.querySelector('[data-pdf-download]'),fileName=v.cedibleCopy?'DTE_'+dte.document_type+'_'+dte.folio+'_CEDIBLE.pdf':'DTE_'+(dte.folio||'emitido')+'.pdf';v.ready=false;
     v.pdfBytes=bytes;v.pdfName=fileName;v.nativePdf=false;
     let nativeOpened=false;
     if(window.SiasDesktop?.isDesktop){
-     try{nativeOpened=await window.SiasDesktop.openPdf(bytes,fileName,{title:pdfCaption(dte),share:v.share});v.nativePdf=!!nativeOpened;}
+     try{nativeOpened=await window.SiasDesktop.openPdf(bytes,fileName,{title:pdfCaption(dte,v.cedibleCopy),share:v.share,cedible:v.cedibleAction});v.nativePdf=!!nativeOpened;}
      catch(error){console.warn('[SiasCloud Desktop] No se pudo usar archivo local, abriendo PDF dentro del ERP:',error);}
     }
     let viewerOpened=!!nativeOpened;
     if(!viewerOpened&&window.SiasDocumentViewer){
-     viewerOpened=window.SiasDocumentViewer.open({url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName,share:v.share});
+     viewerOpened=window.SiasDocumentViewer.open({url,kind:'pdf',title:pdfCaption(dte,v.cedibleCopy),downloadName:fileName,share:v.share,cedible:v.cedibleAction});
     }
-    v.viewerEntry=viewerOpened?(window.SiasDocumentViewer?.current||{url,kind:'pdf',title:pdfCaption(dte),downloadName:fileName,share:v.share}):null;
+    v.viewerEntry=viewerOpened?(window.SiasDocumentViewer?.current||{url,kind:'pdf',title:pdfCaption(dte,v.cedibleCopy),downloadName:fileName,share:v.share,cedible:v.cedibleAction}):null;
     frame.onload=()=>{if(v.discarded)return;v.ready=true;if(!viewerOpened)requestPrint(v,frame.contentWindow);};
     frame.removeAttribute('srcdoc');
     if(viewerOpened){frame.removeAttribute('src');v.ready=true;}else{frame.src=url;}
     link.href=url;link.download=fileName;link.hidden=false;
     v.host.querySelector('[data-pdf-retry]').hidden=true;
-    message(v,viewerOpened?pdfCaption(dte)+' · vista previa dentro de SiasCloud':pdfCaption(dte),!viewerOpened);
+    message(v,viewerOpened?pdfCaption(dte,v.cedibleCopy)+' · vista previa dentro de SiasCloud':pdfCaption(dte,v.cedibleCopy),!viewerOpened);
     const printBtn=v.host.querySelector('[data-pdf-print]');
     if(viewerOpened){printBtn.hidden=false;printBtn.textContent='Ver PDF';}
     const reload=v.host.querySelector('[data-pdf-refresh]');reload.hidden=false;reload.onclick=()=>refreshA4(dte,v,reload);
@@ -145,7 +146,7 @@
   const phone=String(ticket.recipient_phone||'').trim(),digits=phone.replace(/\D/g,''),printed=String(ticket.head_text||'')+' '+String(ticket.foot_text||'');
   const extraPhone=phone&&(!digits||!printed.replace(/\D/g,'').includes(digits))?`<p class="provider recipient-phone">Teléfono: ${safe(phone)}</p>`:'';
   const is58=format==='58MM',paper=is58?'58mm':'80mm',content=is58?'52mm':'72mm',font=is58?'8.4px':'10.5px',company=(A.state.me?.companies||[]).find(c=>c.id===A.state.me?.companyId)||{},logo=(company.show_logo_documents!==false&&company.logo_url)?company.logo_url:'';return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DTE ${safe(ticket.folio||'')} · ${paper}</title><style>@page{size:${paper} auto;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000}body{font-family:"Courier New",monospace}.toolbar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#eef3f9;border-bottom:1px solid #ccd6e2;font:13px system-ui;z-index:2}.toolbar button{border:0;border-radius:8px;padding:9px 14px;background:#1769d2;color:#fff;font-weight:700;cursor:pointer}.ticket{width:${content};margin:0 auto;padding:${is58?'2.5mm 1.5mm 5mm':'3mm 2mm 6mm'};overflow:hidden}.company-logo{display:block;max-width:${is58?'34mm':'48mm'};max-height:${is58?'15mm':'20mm'};object-fit:contain;margin:0 auto 3mm}.provider{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:${font};line-height:1.25}.ted{display:flex;justify-content:center;width:100%;margin:${is58?'3mm':'4mm'} 0}.ted svg{display:block;width:100%;max-width:100%;height:auto}.meta{text-align:center;font:700 ${is58?'7.5px':'9px'} Arial,sans-serif;margin:2mm 0}.warning{font:8px Arial,sans-serif;text-align:center;margin-top:2mm}@media print{.toolbar{display:none}.ticket{margin:0 auto}}</style></head><body><div class="toolbar"><button onclick="window.print()">Imprimir ${paper}</button></div><main class="ticket">${logo?`<img class="company-logo" src="${safe(logo)}" alt="Logotipo de ${safe(company.trade_name||company.legal_name||'empresa')}">`:''}<pre class="provider">${safe(ticket.head_text||'')}</pre>${extraPhone}<div class="ted">${ticket.ted_svg||''}</div><pre class="provider">${safe(ticket.foot_text||'')}</pre><div class="meta">DTE ${safe(ticket.document_type)} · Folio ${safe(ticket.folio)} · ${safe(ticket.environment||'')}</div><div class="warning">Representación térmica del mismo DTE emitido por Facturacion.cl. No genera un nuevo folio.</div></main></body></html>`;}
- async function showThermal(dte,v,format){assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Consultando ticket térmico oficial…`);const ticket=await A.erpCall('billing.ticket',{id:dte.id,format});assertContext(v);if(ticket.html)return showHtml(ticket.html,v,'DTE '+(dte.folio||'')+' · '+format);return showHtml(thermalHtml(ticket,format),v,`Ticket ${format==='58MM'?'57/58 mm':'80 mm'} · mismo DTE folio ${ticket.folio}`);}
+ async function showThermal(dte,v,format){assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Consultando ticket térmico oficial…`);const ticket=await A.erpCall('billing.ticket',{id:dte.id,format});assertContext(v);v.cedibleAction=!ticket.html&&[33,34,52].includes(Number(ticket.document_type))&&Number(ticket.folio)>0?()=>openCedible(dte.id):null;if(ticket.html)return showHtml(ticket.html,v,'DTE '+(dte.folio||'')+' · '+format);return showHtml(thermalHtml(ticket,format),v,`Ticket ${format==='58MM'?'57/58 mm':'80 mm'} · mismo DTE folio ${ticket.folio}`);}
  async function show(dte,v=view(),format){
   if(!dte?.id){message(v,'No se encontró el DTE emitido.',true);return false;}
   if(dte?.status&&dte.status!=='EMITIDO'&&dte.provider!=='SII_PROPIO'){
@@ -177,6 +178,11 @@
    return false;
   }
  }
+ async function openCedible(id){
+  const v=view({autoPrint:false,title:'Copia cedible'});v.cedibleCopy=true;
+  try{const ok=await showA4({id},v);if(!ok)throw new Error('Copia cedible no disponible.');return ok;}
+  catch(error){discard(v);throw new Error('No se pudo obtener la copia cedible de Facturacion.cl. No se usará el original ni se emitirá otro DTE. '+A.errorText(error));}
+ }
  async function recipient(payload){
   try{const r=await A.erpCall('billing.recipient.get',payload);if(r.phone_field_ready!==true)throw new Error('Actualización de documentos tributarios pendiente. Actualiza el backend de SiasCloud.');return r;}
   catch(error){if(/Acción ERP no reconocida|ACCION_NO_EXISTE/.test(error.message||''))throw new Error('Actualización de documentos tributarios pendiente. Actualiza el backend de SiasCloud.');throw error;}
@@ -199,5 +205,5 @@
   const operation=performEmission(payload,format,options).finally(()=>pendingEmissions.delete(key));
   pendingEmissions.set(key,{promise:operation,view:options.view});return operation;
  }
- window.SiasDtePdf={init:api=>{A=api;},emit,recipient,prepare:view,discard,showHtml,open:(id,format,options={})=>show({id,status:'EMITIDO'},options.view||view(options),format)};
+ window.SiasDtePdf={init:api=>{A=api;},emit,recipient,prepare:view,discard,showHtml,openCedible,open:(id,format,options={})=>show({id,status:'EMITIDO'},options.view||view(options),format)};
 })();

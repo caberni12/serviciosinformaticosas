@@ -63,7 +63,7 @@
       // PDF oficial o HTML propio: ambos quedan en un modal de la ventana principal.
       return window.SiasDocumentViewer.open({
         url:url.href, kind:type.startsWith('application/pdf')?'pdf':'html',
-        title:options.title || name, downloadName:name, share:options.share
+        title:options.title || name, downloadName:name, share:options.share, cedible:options.cedible
       });
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('La apertura tardó demasiado. Consulta el mismo documento en el historial.');
