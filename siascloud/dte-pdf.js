@@ -114,7 +114,7 @@
   // no frenamos la caja; el usuario puede actualizar el mismo folio sin volver a emitir.
   for(let attempt=0;attempt<3;attempt++){
    if(v.discarded)return false;
-   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=prepared||await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{}),...(v.cedibleCopy?{cedible:true}:{})});assertContext(v);if(v.cedibleCopy&&(r.copy!=='CEDIBLE'||r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||![33,34,52].includes(Number(r.document?.document_type))||!Number(r.document?.folio)))throw new Error('No se confirmó la copia cedible. Actualiza el TS B28.32 y revisa Facturacion.cl.');if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});v.cedibleAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openCedible(dte.id):null;
+   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=prepared||await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{}),...(v.cedibleCopy?{cedible:true}:{})});assertContext(v);if(v.cedibleCopy&&(r.copy!=='CEDIBLE'||r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||![33,34,52].includes(Number(r.document?.document_type))||!Number(r.document?.folio)))throw new Error('No se confirmó la copia cedible. Actualiza el TS B28.34 y revisa Facturacion.cl.');if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});v.cedibleAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openCedible(dte.id):null;
     const base64=String(r.pdf_base64||'').replace(/^data:application\/pdf;base64,/i,'').replace(/\s/g,'');if(base64.length>41943040)throw new Error('El PDF supera el tamaño admitido.');const raw=atob(base64);if(!raw.startsWith('%PDF-'))throw new Error('El proveedor devolvió un PDF inválido.');
     const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));activeUrls.add(url);
     const frame=v.frame,link=v.host.querySelector('[data-pdf-download]'),fileName=v.cedibleCopy?'DTE_'+dte.document_type+'_'+dte.folio+'_CEDIBLE.pdf':'DTE_'+(dte.folio||'emitido')+'.pdf';v.ready=false;
@@ -213,7 +213,7 @@
      message(v,'Solicitando copia cedible del mismo folio…');
      // Secuencial: el servidor puede comparar la copia con el original ya almacenado.
      const copy=await A.erpCall('billing.pdf',{id:dte.id,cedible:true});assertContext(v);
-     if(copy.copy!=='CEDIBLE'||!sameDte(copy,dte))throw new Error('No se confirmó la copia cedible; revisa el TS B28.32.');
+     if(copy.copy!=='CEDIBLE'||!sameDte(copy,dte))throw new Error('No se confirmó la copia cedible; revisa el TS B28.34.');
      const b=validPdfBytes(copy);
      if(a.length===b.length&&a.every((x,i)=>x===b[i]))throw new Error('La copia cedible coincide con el original.');
      const {PDFDocument}=await libPromise;assertContext(v);
@@ -241,7 +241,7 @@
      return {opened:!!opened,cedible:true};
    }catch(error){
      // La emisión ya se confirmó. No volver a emitir ni declarar fallida la factura.
-     const warn='Factura emitida · copia cedible o paquete no disponible. Revisa el mismo folio; no vuelvas a cobrar ni emitir.';
+     const detail=A.errorText(error);const warn='Factura emitida · copia cedible o paquete no disponible. '+(detail?detail+' ':'')+'Revisa el mismo folio; no vuelvas a cobrar ni emitir.';
      try{assertContext(v);if(v.discarded)return {opened:false,cedible:false};
        v.warning=warn;v.share=()=>window.SiasDocumentWhatsApp.open(dte.id,v.shareContext);
        const opened=original&&sameDte(original,dte)?await showA4(dte,v,false,original):await show(dte,v,'A4');

@@ -291,6 +291,11 @@
   }
   function documentErrorText(message){
     const errors={
+      CEDIBLE_NO_DISPONIBLE:'El proveedor no entregó la copia cedible. Actualiza el TS B28.34 y vuelve a consultar el mismo folio.',
+      CEDIBLE_PROVEEDOR_DEVOLVIO_ORIGINAL:'Facturacion.cl devolvió el mismo PDF original, no una copia diferente. Revisa el documento en su portal.',
+      CEDIBLE_RESPUESTA_NO_CONFIRMADA:'Facturacion.cl no confirmó una copia cedible verificable de este folio. Revisa el portal.',
+      CEDIBLE_CONSULTA_NO_COMPLETADA:'No se completó la consulta de la copia cedible. Puedes reintentar desde el mismo folio.',
+      CEDIBLE_PROVEEDOR_SIN_COPIA:'Facturacion.cl no entregó una copia cedible descargable para este folio. Revisa su disponibilidad en el portal.',
       DTE_EXENTO_REQUIERE_DOCUMENTO_EXENTO:'La venta contiene IVA y el tipo DTE exento es incompatible. Si solo necesitas el recibo, usa Recibo interno sin emitir. Para una emisión tributaria, revisa su historial y el tipo de documento.',
       DOCUMENTO_CON_DTE_REQUIERE_NOTA_TRIBUTARIA:'Este documento tiene un DTE emitido o una emisión pendiente. Revisa su estado en Facturación; si ya está emitido, corresponde una nota tributaria.',
       DOCUMENTO_CON_DERIVADOS_ACTIVOS:'Anula primero los documentos derivados activos. Puedes identificarlos en Ver flujo.',

@@ -1,5 +1,5 @@
 {
-  "version": "3.3.0.30.28.33",
+  "version": "3.3.0.30.28.34",
   "build": "C30-R26-SET-AUTO-PROGRESS",
   "assembled_at_utc": "2026-10-15",
   "modules_included": [
@@ -285,7 +285,7 @@
   "bank_account_holder_rut": true,
   "bank_account_holder_rut_required_and_validated": true,
   "existing_bank_accounts_editable": true,
-  "ui_release": "B28.33 · Original y cedible POS",
+  "ui_release": "B28.34 · Recuperación cedible",
   "section_navigation": {
     "hr": [
       "hr",
@@ -307,7 +307,7 @@
   },
   "desktop_resources_embedded": true,
   "window_title": "SiasCloud ERP 3.3.0.30.16 | estado red | fecha y hora | usuario | empresa",
-  "release_notes": "POS factura 33/34: opción original + cedible A4 marcada por defecto, paquete de impresión y descargas oficiales separadas, error de copia conserva emisión. Sin TS ni SQL nuevo si B28.32 instalada.",
+  "release_notes": "Copia cedible: consulta directa obtenerpdf cedible=true pdfbase64=1 y respaldo obtenerlink, distingue original, respuesta inválida y no disponible. Sin reemisión ni SQL nuevo.",
   "release_hotfix": "C30 R26",
   "hotfix_scope": "Interruptores, controles de formulario, indicadores, grillas y modales adaptables",
   "ui_patch": "C30-R11-BARCODE-HEADER",
@@ -328,7 +328,7 @@
   "cleanup_guard": "CLEANUP_TEST_V2",
   "cleanup_requires_verified_company_backups": true,
   "cleanup_blocks_production": true,
-  "release_version": "3.3.0.30.28.33",
+  "release_version": "3.3.0.30.28.34",
   "installer_payload": "SIASZIP-B28-V001",
   "barcode_generator_included": false,
   "barcode_scan_retained": true,
@@ -338,11 +338,12 @@
   "pos_camera": "Opt-in, ZXing local, exact match, no camera uploads",
   "pos_scan_sound": "Confirmed exact barcode capture; local Web Audio; optional mute",
   "performance_revision": "B28.28",
-  "backend_compatible": "B28.32 requerido para cedible verificado",
+  "backend_compatible": "B28.34 recomendado para recuperación cedible robusta",
   "pos_photo_revision": "B28.29",
   "internal_receipt_revision": "B28.30",
   "credit_state_revision": "B28.31",
   "provider_verification": "Facturacion.cl REST obtenerlink, solo lectura por folio/tipo/ambiente; no confirma SII",
   "cedible_revision": "B28.32",
-  "auto_cedible_revision": "B28.33"
+  "auto_cedible_revision": "B28.33",
+  "cedible_retrieval_revision": "B28.34"
 }
