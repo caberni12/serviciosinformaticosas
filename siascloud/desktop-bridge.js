@@ -63,7 +63,7 @@
       // PDF oficial o HTML propio: ambos quedan en un modal de la ventana principal.
       return window.SiasDocumentViewer.open({
         url:url.href, kind:type.startsWith('application/pdf')?'pdf':'html',
-        title:options.title || name, downloadName:name, share:options.share, cedible:options.cedible, bundle:options.bundle, warning:options.warning,autoPrintKey:options.autoPrintKey,autoPrintAllowed:options.autoPrintAllowed
+        title:options.title || name, downloadName:name, share:options.share, cedible:options.cedible,both:options.both, bundle:options.bundle, warning:options.warning,autoPrintKey:options.autoPrintKey,autoPrintAllowed:options.autoPrintAllowed
       });
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('La apertura tardó demasiado. Consulta el mismo documento en el historial.');

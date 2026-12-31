@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let dialog, frame, label, status, printButton, downloadLink, current = null;
-  let previousFocus = null, loaded = false, shareButton, cedibleButton;
+  let previousFocus = null, loaded = false, shareButton, cedibleButton, bothButton;
   // One-shot por trabajo, no por evento load; reabrir, refrescar o repetir load
   // nunca invoca automáticamente otra impresión. El usuario puede reimprimir.
   const autoJobs=new Map();
@@ -59,13 +59,15 @@
     dialog = document.createElement('dialog');
     dialog.className = 'sias-document-viewer';
     dialog.setAttribute('aria-label', 'Vista previa de documentos SiasCloud');
-    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><a class="sias-dv-btn" data-dv-original-download hidden>Original PDF</a><a class="sias-dv-btn" data-dv-copy-download hidden>Cedible PDF</a><button type="button" class="sias-dv-btn cedible" data-dv-cedible hidden>Copia cedible</button><button type="button" class="sias-dv-btn whatsapp" data-dv-share hidden>WhatsApp</button><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
+    dialog.innerHTML = '<div class="sias-dv-shell"><header class="sias-dv-bar"><strong class="sias-dv-title"></strong><div class="sias-dv-actions"><button type="button" class="sias-dv-btn primary" data-dv-print>Imprimir</button><a class="sias-dv-btn" data-dv-download hidden>Guardar PDF</a><a class="sias-dv-btn" data-dv-original-download hidden>Original PDF</a><a class="sias-dv-btn" data-dv-copy-download hidden>Cedible PDF</a><button type="button" class="sias-dv-btn cedible" data-dv-both hidden>Original + cedible</button><button type="button" class="sias-dv-btn cedible" data-dv-cedible hidden>Copia cedible</button><button type="button" class="sias-dv-btn whatsapp" data-dv-share hidden>WhatsApp</button><button type="button" class="sias-dv-btn close" data-dv-close aria-label="Cerrar vista previa">×</button></div></header><div class="sias-dv-status" role="status" aria-live="polite">Cargando documento…</div><iframe class="sias-dv-frame" title="Vista previa del documento" referrerpolicy="no-referrer"></iframe></div>';
     document.body.appendChild(dialog);
     frame = dialog.querySelector('iframe');
     label = dialog.querySelector('.sias-dv-title');
     status = dialog.querySelector('.sias-dv-status');
     printButton = dialog.querySelector('[data-dv-print]');
     downloadLink = dialog.querySelector('[data-dv-download]');
+    bothButton=dialog.querySelector('[data-dv-both]');
+    bothButton.onclick=async()=>{const entry=current;if(!entry?.both||bothButton.disabled)return;bothButton.disabled=true;status.textContent='Preparando las dos copias del mismo folio…';try{await entry.both();}catch(e){if(current===entry)status.textContent=e.message||'No se pudieron preparar ambas copias.';}finally{bothButton.disabled=false;}};
     cedibleButton=dialog.querySelector('[data-dv-cedible]');
     cedibleButton.onclick=async()=>{const entry=current;if(!entry?.cedible||cedibleButton.disabled)return;cedibleButton.disabled=true;status.textContent='Solicitando copia cedible del mismo folio…';try{await entry.cedible();}catch(e){if(current===entry)status.textContent=e.message||'No se pudo obtener la copia cedible.';}finally{cedibleButton.disabled=false;}};
     shareButton=dialog.querySelector('[data-dv-share]');shareButton.onclick=()=>current?.share?.();
@@ -77,7 +79,7 @@
       if (current.html && frame.getAttribute('srcdoc') !== current.html) return;
       loaded = true;
       printButton.disabled = false;
-      status.textContent = current.warning|| (current.bundle?'Ambas copias preparadas · Un mismo DTE. Imprimir ambas o guardar los PDF oficiales por separado.':'Vista previa lista · Imprimir o cerrar para volver al módulo.');
+      status.textContent = current.warning|| (current.bundle?'Ambas copias preparadas · Desplázate para ver original y cedible consecutivos.':'Vista previa lista · Imprimir o cerrar para volver al módulo.');
       scheduleAuto(current);
     });
     dialog.addEventListener('close', () => {
@@ -101,7 +103,7 @@
     if (!entry || (!entry.url && !entry.html)) throw new Error('No se recibió ningún documento para visualizar.');
     create();
     // No se acepta código HTML como nombre ni se inserta el título como HTML.
-    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null,cedible:typeof entry.cedible==='function'?entry.cedible:null,bundle:entry.bundle||null,warning:String(entry.warning||''),autoJob:entry.autoJob||makeAutoJob(entry.autoPrintKey,entry.autoPrintAllowed)};
+    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null,cedible:typeof entry.cedible==='function'?entry.cedible:null,both:typeof entry.both==='function'?entry.both:null,bundle:entry.bundle||null,warning:String(entry.warning||''),autoJob:entry.autoJob||makeAutoJob(entry.autoPrintKey,entry.autoPrintAllowed)};
     if (!dialog.open) previousFocus = document.activeElement;
     if(current?.autoJob&&current.autoJob!==data.autoJob)settleAuto(current.autoJob,false);
     current = data;
@@ -115,11 +117,11 @@
       const a=dialog.querySelector(selector),ref=data.bundle?.[key];a.hidden=!ref?.url;
       if(ref?.url){a.href=ref.url;a.download=String(ref.name||'Documento.pdf').replace(/[\\/:*?"<>|]+/g,'_');}else{a.removeAttribute('href');a.removeAttribute('download');}
     }
-    shareButton.hidden=!data.share;cedibleButton.hidden=!data.cedible;cedibleButton.disabled=false;
-    downloadLink.hidden = !(data.kind === 'pdf' && data.url);
+    shareButton.hidden=!data.share;bothButton.hidden=!data.both;bothButton.disabled=false;cedibleButton.hidden=!data.cedible;cedibleButton.disabled=false;
+    const combined=data.bundle?.combined;downloadLink.hidden=!(combined?.url||(data.kind==='pdf'&&data.url));
     if (!downloadLink.hidden) {
-      downloadLink.href = data.url;
-      downloadLink.download = String(data.downloadName || 'Documento.pdf').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_');
+      downloadLink.href=combined?.url||data.url;
+      downloadLink.download = String(combined?.name||data.downloadName||'Documento.pdf').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_');
     }
     frame.removeAttribute('src');
     frame.removeAttribute('srcdoc');
