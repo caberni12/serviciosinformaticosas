@@ -20,7 +20,7 @@
   host.innerHTML='<div data-print-info hidden><div class="sias-print-heading"><strong></strong><button type="button" class="icon-btn" data-pdf-close aria-label="Cerrar aviso de impresión">×</button></div><p data-pdf-status role="status"></p><div class="sias-print-actions"><button type="button" class="btn secondary small" data-pdf-print hidden>Reimprimir</button><button type="button" class="btn secondary small" data-pdf-retry hidden>Consultar documento</button><button type="button" class="btn secondary small" data-pdf-refresh hidden>Actualizar PDF</button><button type="button" class="btn small sias-wa-history" data-pdf-share hidden>WhatsApp</button><a class="btn secondary small" data-pdf-download hidden download="Documento.pdf">PDF</a></div></div><iframe data-sias-print-frame tabindex="-1" aria-hidden="true"></iframe>';
   host.querySelector('strong').textContent=options.title||'Documento';
   const frame=host.querySelector('iframe');frame.title=options.title||'Documento para imprimir';
-  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,branch:A.state.me?.branchId,token:A.state.token,shareContext:window.SiasDocumentWhatsApp?.context(),autoPrint:options.autoPrint!==false,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
+  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,branch:A.state.me?.branchId,token:A.state.token,shareContext:window.SiasDocumentWhatsApp?.context(),autoPrint:options.autoPrint!==false,directPrint:options.autoPrint===true&&options.directPrint!==false&&window.SiasPaperUI?.directEnabled(A.state.me)===true,user:A.state.me?.user?.id,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
   host.querySelector('[data-pdf-close]').onclick=()=>host.querySelector('[data-print-info]').hidden=true;
   host.querySelector('[data-pdf-print]').onclick=()=>{
    if(v.viewerEntry&&window.SiasDocumentViewer){
@@ -71,11 +71,53 @@
    console.warn('[SiasCloud print] El navegador bloqueó la impresión automática:',error);
   }
  }
+ // El documento ya está preparado. El iframe de impresión no muestra el visor
+ // integrado. No se intenta suprimir el diálogo del sistema ni seleccionar
+ // una impresora por JavaScript; tampoco se intenta imprimir dos veces.
+ let directTail=Promise.resolve();
+ function directAllowed(v){return !v.discarded&&v.company===A.state.me?.companyId&&v.branch===A.state.me?.branchId&&v.user===A.state.me?.user?.id&&v.token===A.state.token&&window.SiasPaperUI?.directEnabled(A.state.me)===true;}
+ function directHtml(v,entry){
+  if(v.directJob)return v.directJob;
+  v.viewerEntry={...entry,autoPrintKey:null,autoPrintAllowed:null};v.ready=true;
+  const run=async()=>{
+   let iframe,invoked=false;
+   try{
+    if(!directAllowed(v))throw Error('Cambió el contexto o la preferencia de impresión.');
+    iframe=document.createElement('iframe');iframe.setAttribute('data-sias-printout-frame','');iframe.setAttribute('aria-hidden','true');iframe.tabIndex=-1;
+    iframe.setAttribute('sandbox','allow-same-origin allow-modals');
+    iframe.style.cssText='position:fixed;left:-12000px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none';
+    const loaded=new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(Error('No se terminó de cargar el documento.')),15000);
+     iframe.onload=()=>{if(iframe.contentDocument?.querySelector('meta[name="sias-direct-job"]')?.content!==String(v.id))return;clearTimeout(timer);resolve();};
+    });
+    iframe.srcdoc=entry.html.replace(/<head>/i,'<head><meta name="sias-direct-job" content="'+v.id+'">');
+    document.body.appendChild(iframe);await loaded;
+    const doc=iframe.contentDocument,win=iframe.contentWindow;
+    if(!doc||!win)throw Error('Documento no disponible.');
+    let timer;try{await Promise.race([Promise.all([doc.fonts?.ready||Promise.resolve(),...Array.from(doc.images).map(img=>img.decode?img.decode():Promise.resolve())]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('El documento no terminó de preparar sus imágenes.')),10000);})]);}finally{clearTimeout(timer);}
+    if(!directAllowed(v))throw Error('Cambió la sesión o la preferencia.');
+    v.printRequested=true;invoked=true;win.print();
+    // En Chrome/Edge print puede devolver antes de terminar el spooler.
+    // No declarar una impresión física confirmada ni eliminar el documento de inmediato.
+    setTimeout(()=>iframe.remove(),120000);
+    A.toast('Orden de impresión solicitada · '+entry.title);return true;
+   }catch(error){
+    if(iframe)iframe.remove();
+    if(directAllowed(v)&&window.SiasDocumentViewer){
+     window.SiasDocumentViewer.open({...v.viewerEntry,warning:invoked?'Comprueba si salió el documento antes de volver a imprimir.':'No se pudo iniciar Print Out. Usa Imprimir en esta vista.'});
+    }
+    A.toast(invoked?'Comprueba la impresora antes de repetir. No se volverá a emitir.':'No se pudo iniciar la impresión directa. Consulta el documento ya registrado.',true);
+    return false;
+   }
+  };
+  v.directJob=directTail.then(run,run);directTail=v.directJob.catch(()=>false);return v.directJob;
+ }
  function showHtml(html,v,caption='Documento listo'){
   assertContext(v);if(v.discarded)return false;
   const frame=v.frame;v.ready=false;
   // El visor aporta la única barra de acciones; se oculta la del HTML embebido.
   const previewHtml=html.replace(/<\/head>/i,'<style id="sias-preview-toolbar">body>.toolbar{display:none!important}</style></head>');
+  if(v.directPrint)return directHtml(v,{html:previewHtml,kind:'html',title:caption,share:v.share,cedible:v.cedibleAction,both:v.bothAction,warning:v.warning});
   const loadInternal=()=>{
    frame.onload=()=>{if(v.discarded||frame.contentDocument?.querySelector('meta[name="sias-print-job"]')?.content!==String(v.id))return;v.ready=true;requestPrint(v,frame.contentWindow);};
    frame.removeAttribute('src');frame.srcdoc=html.replace(/<head>/i,`<head><meta name="sias-print-job" content="${v.id}">`);
@@ -114,11 +156,23 @@
   // no frenamos la caja; el usuario puede actualizar el mismo folio sin volver a emitir.
   for(let attempt=0;attempt<3;attempt++){
    if(v.discarded)return false;
-   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=prepared||await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{}),...(v.cedibleCopy?{cedible:true}:{})});assertContext(v);if(v.cedibleCopy&&(r.copy!=='CEDIBLE'||r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||![33,34,52].includes(Number(r.document?.document_type))||!Number(r.document?.folio)))throw new Error('No se confirmó la copia cedible. Actualiza el TS B28.34 y revisa Facturacion.cl.');if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});v.cedibleAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openCedible(dte.id):null;v.bothAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openBoth(dte.id):null;
+   try{assertContext(v);message(v,`DTE emitido · folio ${dte.folio||'confirmado'}. Preparando A4 oficial…`);const r=prepared||await A.erpCall('billing.pdf',{id:dte.id,...(refresh?{refresh:true}:{}),...(v.cedibleCopy?{cedible:true}:{})});assertContext(v);if(v.cedibleCopy&&(r.copy!=='CEDIBLE'||r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||![33,34,52].includes(Number(r.document?.document_type))||!Number(r.document?.folio)))throw new Error('No se confirmó la copia cedible. Actualiza el TS B28.34 y revisa Facturacion.cl.');if(v.directPrint&&(!r.document||r.document.id!==dte.id||r.document.status!=='EMITIDO'||!Number(r.document.folio)||(dte.folio&&!sameDte(r,dte))))throw Error('No se confirmó el PDF del mismo DTE.');if(r.html){v.share=null;v.host.querySelector('[data-pdf-share]').hidden=true;return showHtml(r.html,v,'DTE '+(dte.folio||'')+' · A4');}Object.assign(dte,r.document||{});v.cedibleAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openCedible(dte.id):null;v.bothAction=!v.cedibleCopy&&cedibleEligible(dte)?()=>openBoth(dte.id):null;
     const base64=String(r.pdf_base64||'').replace(/^data:application\/pdf;base64,/i,'').replace(/\s/g,'');if(base64.length>41943040)throw new Error('El PDF supera el tamaño admitido.');const raw=atob(base64);if(!raw.startsWith('%PDF-'))throw new Error('El proveedor devolvió un PDF inválido.');
     const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));activeUrls.add(url);
     const frame=v.frame,link=v.host.querySelector('[data-pdf-download]'),fileName=v.cedibleCopy?'DTE_'+dte.document_type+'_'+dte.folio+'_CEDIBLE.pdf':'DTE_'+(dte.folio||'emitido')+'.pdf';v.ready=false;
     v.pdfBytes=bytes;v.pdfName=fileName;v.nativePdf=false;
+    if(v.directPrint&&!refresh){
+     if(v.pdfUrl)release(v.pdfUrl);v.pdfUrl=url;setTimeout(()=>release(url),900000);
+     try{
+      // La representación impresa proviene exclusivamente del PDF oficial.
+      if(r.document?.id!==dte.id||r.document?.status!=='EMITIDO'||!Number(r.document?.folio))throw Error('DTE no confirmado');
+      const html=await consecutivePages(bytes,Infinity);assertContext(v);
+      return await directHtml(v,{html,kind:'html',title:pdfCaption(dte,v.cedibleCopy),downloadName:fileName,share:v.share,cedible:v.cedibleAction,both:v.bothAction});
+     }catch(error){
+      if(directAllowed(v)){window.SiasDocumentViewer.open({url,kind:'pdf',title:pdfCaption(dte,v.cedibleCopy),downloadName:fileName,share:v.share,cedible:v.cedibleAction,both:v.bothAction,warning:'Print Out no disponible. Usa Imprimir en el visor del PDF oficial.'});A.toast('El DTE fue emitido. Revisa la impresión del mismo folio.',true);}
+      return false;
+     }
+    }
     let nativeOpened=false;
     if(window.SiasDesktop?.isDesktop){
      try{nativeOpened=await window.SiasDesktop.openPdf(bytes,fileName,{title:pdfCaption(dte,v.cedibleCopy),share:v.share,cedible:v.cedibleAction,both:v.bothAction,warning:v.warning});v.nativePdf=!!nativeOpened;}
@@ -183,7 +237,7 @@
  function pdfLibrary(){
    if(window.PDFLib)return Promise.resolve(window.PDFLib);
    if(!pdfLibJob)pdfLibJob=new Promise((resolve,reject)=>{
-     const script=document.createElement('script');script.src=new URL('sias-pdf-lib-1.17.1.min.js?v=B28-37',location.href).href;script.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(new Error('No se cargó la librería local de unión PDF'));script.onerror=()=>reject(new Error('No se cargó la librería local de unión PDF'));document.head.appendChild(script);
+     const script=document.createElement('script');script.src=new URL('sias-pdf-lib-1.17.1.min.js?v=B28-38',location.href).href;script.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(new Error('No se cargó la librería local de unión PDF'));script.onerror=()=>reject(new Error('No se cargó la librería local de unión PDF'));document.head.appendChild(script);
    }).catch(e=>{pdfLibJob=null;throw e;});
    return pdfLibJob;
  }
@@ -204,8 +258,8 @@
  let renderPdfJob;
  async function consecutivePages(bytes,originalPages){
    const base=new URL('.',location.href);
-   if(!renderPdfJob)renderPdfJob=import(new URL('sias-pdfjs-4.10.38.min.js?v=B28-37',base).href).then(lib=>{
-     lib.GlobalWorkerOptions.workerSrc=new URL('sias-pdfjs-worker-4.10.38.min.js?v=B28-37',base).href;return lib;
+   if(!renderPdfJob)renderPdfJob=import(new URL('sias-pdfjs-4.10.38.min.js?v=B28-38',base).href).then(lib=>{
+     lib.GlobalWorkerOptions.workerSrc=new URL('sias-pdfjs-worker-4.10.38.min.js?v=B28-38',base).href;return lib;
    }).catch(e=>{renderPdfJob=null;throw e;});
    const lib=await renderPdfJob;
    const task=lib.getDocument({data:bytes.slice(),isEvalSupported:false,useSystemFonts:true,enableXfa:false});
@@ -224,7 +278,7 @@
        await page.render({canvasContext:context,viewport,background:'white'}).promise;
        images.push(canvas.toDataURL('image/png'));canvas.width=0;canvas.height=0;page.cleanup();
      }
-     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Original y copia cedible</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#e7edf4}main{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}.page-label{width:min(794px,100%);padding:8px 12px;background:#dce8fa;color:#183957;font:700 13px system-ui;border-radius:6px}.sheet{width:min(794px,100%);aspect-ratio:210/297;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 2px 12px #0002;overflow:hidden;break-inside:avoid}.sheet img{width:100%;height:100%;object-fit:contain;display:block}@media print{html,body{background:white!important}main{display:block;padding:0}.page-label{display:none!important}.sheet{width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sheet img{width:100%;height:100%;object-fit:contain}}</style></head><body><main>'+images.map((src,i)=>'<div class="page-label">'+(i<originalPages?'Original · página '+(i+1)+' de '+originalPages:'Cedible · página '+(i-originalPages+1)+' de '+(images.length-originalPages))+'</div><section class="sheet" aria-label="Página '+(i+1)+'"><img alt="Página '+(i+1)+' del documento oficial" src="'+src+'"></section>').join('')+'</main></body></html>';
+     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+(originalPages===Infinity?'Documento oficial':'Original y copia cedible')+'</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#e7edf4}main{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}.page-label{width:min(794px,100%);padding:8px 12px;background:#dce8fa;color:#183957;font:700 13px system-ui;border-radius:6px}.sheet{width:min(794px,100%);aspect-ratio:210/297;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 2px 12px #0002;overflow:hidden;break-inside:avoid}.sheet img{width:100%;height:100%;object-fit:contain;display:block}@media print{html,body{background:white!important}main{display:block;padding:0}.page-label{display:none!important}.sheet{width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sheet img{width:100%;height:100%;object-fit:contain}}</style></head><body><main>'+images.map((src,i)=>'<div class="page-label">'+(originalPages===Infinity?'Página '+(i+1)+' de '+images.length:i<originalPages?'Original · página '+(i+1)+' de '+originalPages:'Cedible · página '+(i-originalPages+1)+' de '+(images.length-originalPages))+'</div><section class="sheet" aria-label="Página '+(i+1)+'"><img alt="Página '+(i+1)+' del documento oficial" src="'+src+'"></section>').join('')+'</main></body></html>';
    }finally{if(doc)await doc.destroy().catch(()=>{});else await task.destroy().catch(()=>{});}
  }
  async function prepareBoth(dte,v,autoPrintBoth=false,preparedOriginal=null){
@@ -265,6 +319,10 @@
      // El PDF oficial combinado sigue descargable; imprime las páginas
      // renderizadas, no el visor PDF embebido ni un segundo diálogo.
      const entry=printHtml?{html:printHtml,kind:'html',title,downloadName:name,share:v.share,bundle:{...bundle,combined:{url,name}},autoPrintKey,autoPrintAllowed}:{url,kind:'pdf',title,downloadName:name,share:v.share,bundle,warning:'No se pudo preparar la vista continua. Usa Imprimir ambas o descarga el paquete PDF.'};
+     if(v.directPrint&&autoPrintBoth&&printHtml){
+       const printed=await directHtml(v,entry);
+       return {opened:printed,cedible:true};
+     }
      const opened=window.SiasDocumentViewer.open(entry);
      v.viewerEntry=window.SiasDocumentViewer.current||entry;
      const download=v.host.querySelector('[data-pdf-download]');download.href=url;download.download=name;download.hidden=false;
@@ -281,7 +339,7 @@
      // La emisión ya se confirmó. No volver a emitir ni declarar fallida la factura.
      const detail=A.errorText(error);const warn='Factura emitida · copia cedible o paquete no disponible. '+(detail?detail+' ':'')+'Revisa el mismo folio; no vuelvas a cobrar ni emitir.';
      try{assertContext(v);if(v.discarded)return {opened:false,cedible:false};
-       v.warning=warn;v.share=()=>window.SiasDocumentWhatsApp.open(dte.id,v.shareContext);
+       v.directPrint=false;v.autoPrint=false;v.warning=warn;v.share=()=>window.SiasDocumentWhatsApp.open(dte.id,v.shareContext);
        const opened=original&&sameDte(original,dte)?await showA4(dte,v,false,original):await show(dte,v,'A4');
        A.toast(warn,true);message(v,warn,true);return {opened:!!opened,cedible:false};
      }catch{A.toast(warn,true);message(v,warn,true);return {opened:false,cedible:false};}
@@ -305,7 +363,7 @@
   try{const r=await A.erpCall('billing.recipient.get',payload);if(r.phone_field_ready!==true)throw new Error('Actualización de documentos tributarios pendiente. Actualiza el backend de SiasCloud.');return r;}
   catch(error){if(/Acción ERP no reconocida|ACCION_NO_EXISTE/.test(error.message||''))throw new Error('Actualización de documentos tributarios pendiente. Actualiza el backend de SiasCloud.');throw error;}
  }
- async function performEmission(payload,format,options={}){const v=options.view||view(options),progress=progressStart('Validando receptor y preparando DTE…');try{
+ async function performEmission(payload,format,options={}){const v=options.view||view({...options,autoPrint:options.autoPrint!==false}),progress=progressStart('Validando receptor y preparando DTE…');try{
   // Prefetch de configuración en paralelo para no agregar latencia después de emitir.
   const formatPromise=format?Promise.resolve(format):preferred({document_type:payload.document_type});
   // El POS ya cargó el teléfono en el modal. El backend valida el receptor al emitir.
