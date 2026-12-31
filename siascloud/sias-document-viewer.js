@@ -47,6 +47,7 @@
       status.textContent = 'Vista previa lista · Imprimir o cerrar para volver al módulo.';
     });
     dialog.addEventListener('close', () => {
+      if (dialog.open) return; // Una nueva vista pudo abrirse antes de recibir el evento de cierre anterior.
       // El archivo permanece disponible para abrirlo otra vez sin repetir la emisión.
       frame.removeAttribute('src');
       frame.removeAttribute('srcdoc');

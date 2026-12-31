@@ -291,6 +291,7 @@
   }
   function documentErrorText(message){
     const errors={
+      DTE_EXENTO_REQUIERE_DOCUMENTO_EXENTO:'La venta contiene IVA y el tipo DTE exento es incompatible. Si solo necesitas el recibo, usa Recibo interno sin emitir. Para una emisión tributaria, revisa su historial y el tipo de documento.',
       DOCUMENTO_CON_DTE_REQUIERE_NOTA_TRIBUTARIA:'Este documento tiene un DTE emitido o una emisión pendiente. Revisa su estado en Facturación; si ya está emitido, corresponde una nota tributaria.',
       DOCUMENTO_CON_DERIVADOS_ACTIVOS:'Anula primero los documentos derivados activos. Puedes identificarlos en Ver flujo.',
       DOCUMENTO_CON_PAGOS_CONFIRMADOS:'Este documento tiene pagos confirmados. Revisa y resuelve esos pagos antes de anularlo.',

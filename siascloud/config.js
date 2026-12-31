@@ -7,9 +7,9 @@ window.SIASCLOUD_CONFIG = {
   facturacionFunction: "siascloud-facturacion",
   storeSlug: "",
   version: "3.3.0",
-  releaseVersion: "3.3.0.30.28.29",
-  releaseLabel: "B28.29 · Fotografías POS",
-  releaseBuild: "B28.29-FOTOS-POS",
+  releaseVersion: "3.3.0.30.28.30",
+  releaseLabel: "B28.30 · Recibo interno",
+  releaseBuild: "B28.30-RECIBO-INTERNO",
   build: "3.3.0-C7-MOTOR-BANCARIO-20261008",
   checkBackendVersion(backendVersion) {
     const parse=value=>{const match=String(value||'').trim().match(/^(\d+)\.(\d+)\.(\d+)$/);return match?match.slice(1).map(Number):null;};
