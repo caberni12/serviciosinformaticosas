@@ -273,3 +273,27 @@
 #app .fact-folios-table td{font-size:12px}
 #app .fact-folios-note{font-size:11px;color:#537087;line-height:1.45;margin:9px 0}
 #app .fact-folios>a{font-size:11px;color:#245c98}
+
+/* B28.29 · Mayor altura de imagen en Tarjetas, sin cambiar ancho ni columnas. */
+#app .pos-workspace[data-catalog-view=grid] .pos-product-image{
+  width:100%;
+  height:clamp(72px,6vw,94px);
+  min-height:clamp(72px,6vw,94px);
+  flex:0 0 auto;
+  margin:0;
+  background:#fff;
+  border-radius:6px;
+  overflow:hidden;
+}
+#app .pos-workspace[data-catalog-view=grid] .pos-product-image img{
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+  margin:0;
+}
+#app .pos-workspace[data-catalog-view=grid] .pos-product-placeholder{
+  width:47px;height:47px;font-size:18px;
+}
