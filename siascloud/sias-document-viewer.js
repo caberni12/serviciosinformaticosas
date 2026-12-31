@@ -3,6 +3,35 @@
   'use strict';
   let dialog, frame, label, status, printButton, downloadLink, current = null;
   let previousFocus = null, loaded = false, shareButton, cedibleButton;
+  // One-shot por trabajo, no por evento load; reabrir, refrescar o repetir load
+  // nunca invoca automáticamente otra impresión. El usuario puede reimprimir.
+  const autoJobs=new Map();
+  function settleAuto(job,value){
+    if(!job||job.done)return;
+    job.done=true;clearTimeout(job.timer);clearTimeout(job.expiry);job.resolve(value);
+  }
+  function scheduleAuto(entry){
+    const job=entry?.autoJob;if(!job||job.done||job.claimed||job.timer)return;
+    status.textContent='Preparando una sola orden de impresión…';printButton.disabled=true;
+    job.timer=setTimeout(()=>{
+      job.timer=null;
+      if(!dialog.open||current!==entry||!loaded||!job.allowed()){settleAuto(job,false);if(current===entry&&dialog.open)printButton.disabled=!loaded;return;}
+      job.claimed=true;
+      Promise.resolve(print()).then(ok=>settleAuto(job,ok),()=>settleAuto(job,false)).finally(()=>{if(current===entry&&dialog.open)printButton.disabled=!loaded;});
+    },350);
+  }
+  function makeAutoJob(key,allowed){
+    if(!key||typeof allowed!=='function')return null;
+    if(autoJobs.has(key))return autoJobs.get(key);
+    let resolve;const promise=new Promise(r=>{resolve=r;});
+    const job={promise,resolve,allowed,claimed:false,done:false,timer:null,expiry:null};
+    job.expiry=setTimeout(()=>{settleAuto(job,false);if(current?.autoJob===job&&dialog?.open){printButton.disabled=!loaded;status.textContent='Impresión automática no disponible. Pulsa Imprimir ambas una vez.';}},12000);
+    autoJobs.set(key,job);
+    // La vista conserva el objeto consumido al reabrir. Retirar el índice
+    // al vencimiento de los PDF; los IDs de trabajos nunca se reutilizan.
+    setTimeout(()=>autoJobs.delete(key),900000);
+    return job;
+  }
 
   function create() {
     if (dialog) return;
@@ -49,10 +78,12 @@
       loaded = true;
       printButton.disabled = false;
       status.textContent = current.warning|| (current.bundle?'Ambas copias preparadas · Un mismo DTE. Imprimir ambas o guardar los PDF oficiales por separado.':'Vista previa lista · Imprimir o cerrar para volver al módulo.');
+      scheduleAuto(current);
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return; // Una nueva vista pudo abrirse antes de recibir el evento de cierre anterior.
       // El archivo permanece disponible para abrirlo otra vez sin repetir la emisión.
+      settleAuto(current?.autoJob,false);
       frame.removeAttribute('src');
       frame.removeAttribute('srcdoc');
       loaded = false;
@@ -70,8 +101,9 @@
     if (!entry || (!entry.url && !entry.html)) throw new Error('No se recibió ningún documento para visualizar.');
     create();
     // No se acepta código HTML como nombre ni se inserta el título como HTML.
-    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null,cedible:typeof entry.cedible==='function'?entry.cedible:null,bundle:entry.bundle||null,warning:String(entry.warning||'')};
+    const data = {title:String(entry.title || 'Documento').slice(0,160), kind:entry.kind === 'pdf' ? 'pdf' : 'html', url:entry.url || null, html:entry.html || null, downloadName:entry.downloadName || null, share:typeof entry.share==='function'?entry.share:null,cedible:typeof entry.cedible==='function'?entry.cedible:null,bundle:entry.bundle||null,warning:String(entry.warning||''),autoJob:entry.autoJob||makeAutoJob(entry.autoPrintKey,entry.autoPrintAllowed)};
     if (!dialog.open) previousFocus = document.activeElement;
+    if(current?.autoJob&&current.autoJob!==data.autoJob)settleAuto(current.autoJob,false);
     current = data;
     loaded = false;
     printButton.disabled = true;
@@ -97,12 +129,17 @@
     return true;
   }
 
+  let printing=false;
   async function print() {
-    if (!dialog?.open || !current) return false;
+    if (!dialog?.open || !current || printing) return false;
     if (!loaded) {
       status.textContent = 'El documento todavía se está cargando.';
       return false;
     }
+    const job=current.autoJob;
+    if(job&&!job.done&&!job.claimed){job.claimed=true;clearTimeout(job.timer);job.timer=null;}
+    if(job&&!job.allowed()){settleAuto(job,false);status.textContent='La sesión o empresa cambió. Abre el documento nuevamente.';return false;}
+    printing=true;
     try {
       const win = frame.contentWindow;
       if (!win) throw new Error('Visor no disponible');
@@ -125,16 +162,16 @@
       win.focus();
       win.print();
       status.textContent = 'Impresión solicitada. Puedes volver al documento o cerrarlo.';
-      return true;
+      settleAuto(job,true);return true;
     } catch (err) {
       status.textContent = current.kind === 'pdf'
         ? 'Usa el icono Imprimir de la barra del PDF dentro de esta vista previa.'
         : 'No se pudo iniciar la impresión. Revisa los permisos de impresión del navegador.';
       console.warn('[SiasCloud visor integrado] Impresión no disponible:', err);
-      return false;
-    }
+      settleAuto(job,false);return false;
+    }finally{printing=false;}
   }
   function reopen() { return current ? open(current) : false; }
   function close() { if (dialog?.open) dialog.close(); }
-  window.SiasDocumentViewer = {open, reopen, print, close, get isOpen() {return Boolean(dialog?.open);}, get current() {return current ? {...current} : null;}};
+  window.SiasDocumentViewer = {open, reopen, print, close, waitAutoPrint:key=>autoJobs.get(key)?.promise||Promise.resolve(false), get isOpen() {return Boolean(dialog?.open);}, get current() {return current ? {...current} : null;}};
 })();

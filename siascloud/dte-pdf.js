@@ -20,7 +20,7 @@
   host.innerHTML='<div data-print-info hidden><div class="sias-print-heading"><strong></strong><button type="button" class="icon-btn" data-pdf-close aria-label="Cerrar aviso de impresión">×</button></div><p data-pdf-status role="status"></p><div class="sias-print-actions"><button type="button" class="btn secondary small" data-pdf-print hidden>Reimprimir</button><button type="button" class="btn secondary small" data-pdf-retry hidden>Consultar documento</button><button type="button" class="btn secondary small" data-pdf-refresh hidden>Actualizar PDF</button><button type="button" class="btn small sias-wa-history" data-pdf-share hidden>WhatsApp</button><a class="btn secondary small" data-pdf-download hidden download="Documento.pdf">PDF</a></div></div><iframe data-sias-print-frame tabindex="-1" aria-hidden="true"></iframe>';
   host.querySelector('strong').textContent=options.title||'Documento';
   const frame=host.querySelector('iframe');frame.title=options.title||'Documento para imprimir';
-  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,token:A.state.token,shareContext:window.SiasDocumentWhatsApp?.context(),autoPrint:options.autoPrint!==false,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
+  const v={id:++jobSequence,popup:null,host,frame,company:A.state.me?.companyId,branch:A.state.me?.branchId,token:A.state.token,shareContext:window.SiasDocumentWhatsApp?.context(),autoPrint:options.autoPrint!==false,printRequested:false,ready:false,discarded:false,nativePdf:false,pdfBytes:null,pdfName:'Documento.pdf'};
   host.querySelector('[data-pdf-close]').onclick=()=>host.querySelector('[data-print-info]').hidden=true;
   host.querySelector('[data-pdf-print]').onclick=()=>{
    if(v.viewerEntry&&window.SiasDocumentViewer){
@@ -198,7 +198,7 @@
    const x=r?.document;
    return x&&x.id===d.id&&x.status==='EMITIDO'&&Number(x.folio)===Number(d.folio)&&Number(x.document_type)===Number(d.document_type)&&x.environment===d.environment;
  }
- async function prepareBoth(dte,v){
+ async function prepareBoth(dte,v,autoPrintBoth=false){
    let original;
    try{
      assertContext(v);
@@ -228,16 +228,24 @@
      const title='Original + copia cedible · Factura '+dte.folio+' · '+dte.environment,name=base+'_PAQUETE_IMPRESION.pdf';
      const url=fileUrl(bytes);v.pdfUrl=url;v.pdfName=name;v.ready=true;v.pdfBytes=bytes;
      v.share=()=>window.SiasDocumentWhatsApp.open(dte.id,v.shareContext);
-     const entry={url,kind:'pdf',title,downloadName:name,share:v.share,bundle};
+     const autoPrintKey=autoPrintBoth?'pos-both-'+v.id:null;
+     const autoPrintAllowed=()=>!v.discarded&&v.company===A.state.me?.companyId&&v.branch===A.state.me?.branchId&&v.token===A.state.token;
+     const entry={url,kind:'pdf',title,downloadName:name,share:v.share,bundle,autoPrintKey,autoPrintAllowed};
      let opened=false;
      if(window.SiasDesktop?.isDesktop){
-       try{opened=await window.SiasDesktop.openPdf(bytes,name,{title,share:v.share,bundle});}catch{}
+       try{opened=await window.SiasDesktop.openPdf(bytes,name,{title,share:v.share,bundle,autoPrintKey,autoPrintAllowed});}catch{}
      }
      if(!opened)opened=window.SiasDocumentViewer.open(entry);
      v.viewerEntry=window.SiasDocumentViewer.current||entry;
      const download=v.host.querySelector('[data-pdf-download]');download.href=url;download.download=name;download.hidden=false;
      const print=v.host.querySelector('[data-pdf-print]');print.hidden=false;print.textContent='Ver ambas copias';
      message(v,'Original y cedible disponibles. Imprime ambas o descarga los archivos oficiales por separado.',!opened);
+     // Esperar una sola orden antes de continuar un eventual WhatsApp manual.
+     // No volver a llamar print cuando el navegador bloquee el intento.
+     if(autoPrintKey&&opened){
+       const printed=await window.SiasDocumentViewer.waitAutoPrint(autoPrintKey);
+       if(!printed)A.toast('El paquete está preparado. Pulsa Imprimir ambas si no se abrió la impresión.',true);
+     }
      return {opened:!!opened,cedible:true};
    }catch(error){
      // La emisión ya se confirmó. No volver a emitir ni declarar fallida la factura.
@@ -268,7 +276,7 @@
   progressStep(progress,`DTE emitido${result.document?.folio?` · folio ${result.document.folio}`:''}. Preparando impresión…`,74);
   const fmt=String(format||await formatPromise).toUpperCase();
   if(options.includeCedible===true&&options.fromPosCheckout===true&&result.document?.status==='EMITIDO'&&[33,34].includes(Number(result.document.document_type))){
-    const paired=await prepareBoth(result.document,v);result.pdf_opened=paired.opened;result.cedible_prepared=paired.cedible;
+    const paired=await prepareBoth(result.document,v,options.autoPrintBoth===true);result.pdf_opened=paired.opened;result.cedible_prepared=paired.cedible;
   }else result.pdf_opened=await show(result.document,v,fmt);
   progressDone(progress,result.pdf_opened?'Documento listo para abrir / imprimir':'DTE emitido. Opciones de impresión listas');return result;
  }catch(error){progressFail(progress,'La emisión no quedó confirmada');message(v,'La emisión no está confirmada: '+A.errorText(error)+'. Revisa el historial antes de volver a emitir.',true);throw error;}}

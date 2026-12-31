@@ -9,3 +9,9 @@ dialog.sias-camera-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min
 
 .charge-cedible-option{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:6px 0;background:#edf3ff;border:1px solid #b7cbf5;border-radius:9px;color:#254c95;cursor:pointer;text-align:left}
 .charge-cedible-option[hidden]{display:none!important}.charge-cedible-option input{width:17px!important;height:17px!important;flex:0 0 17px;accent-color:#295ac5}.charge-cedible-option span{display:flex;flex-direction:column;gap:3px}.charge-cedible-option small{font-size:11px;color:#314a70}
+
+/* Compactar las dos opciones en la sección de cobro, sin ocupar la grilla. */
+.charge-cedible-option:not([hidden]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important;padding:8px 10px!important}
+.charge-cedible-option input{margin:0!important}
+.charge-cedible-option span{align-items:flex-start!important}
+.charge-print-once-option:not([hidden]){margin-top:4px!important;background:#f5f8ff}
